@@ -25,6 +25,7 @@ const copy = {
     helpBody: "Press play in the music tab once. Keep Kora and the music in the same browser and profile, then refresh Kora. Turn off duplicate copies of the Companion.",
     privacy: "Audio is analyzed on your device. Nothing is recorded or uploaded.",
     privacyLink: "Privacy details",
+    guideLink: "Full guide and fixes",
     copied: "Address copied. Paste it into your browser’s address bar.",
     copyFailed: "Select the address above and copy it manually.",
   },
@@ -54,6 +55,7 @@ const copy = {
     helpBody: "Nhấn phát trong thẻ nhạc một lần. Giữ Kora và nhạc ở cùng trình duyệt, cùng hồ sơ, rồi tải lại Kora. Tắt các bản Companion trùng lặp.",
     privacy: "Âm thanh được phân tích trên thiết bị. Không ghi âm hay tải lên.",
     privacyLink: "Chi tiết quyền riêng tư",
+    guideLink: "Hướng dẫn đầy đủ và cách khắc phục",
     copied: "Đã sao chép. Dán vào thanh địa chỉ của trình duyệt.",
     copyFailed: "Chọn địa chỉ bên trên và sao chép thủ công.",
   },
@@ -64,6 +66,7 @@ function setLanguage() {
   document.documentElement.lang = language;
   document.querySelectorAll('[data-copy]').forEach((element) => { element.textContent = copy[language][element.dataset.copy]; });
   document.querySelector('#language').textContent = language === 'en' ? 'Tiếng Việt' : 'English';
+  document.querySelector('#guide-link').href = language === 'en' ? '/guide/#en-problems' : '/guide/?lang=vi#vi-problems';
   document.querySelector('#notice').textContent = '';
 }
 function chooseBrowser(name) {
