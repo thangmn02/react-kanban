@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Using Kora — Guide</title>
+    <meta name="description" content="How to use Kora: tasks and boards, Today, Notes, Focus and the Focus Dock, the Music Companion, the Beat Grid, Enhanced Beat Sync and common problems." />
+    <link rel="canonical" href="https://koraspace.online/guide/" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/kora-public.css" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kora" />
+    <meta property="og:title" content="Using Kora — Guide" />
+    <meta property="og:description" content="Everything from your first task to the Beat Grid, in a few minutes of reading." />
+    <meta property="og:url" content="https://koraspace.online/guide/" />
+    <meta property="og:image" content="https://koraspace.online/logo.png" />
+    <style>
+      .eyebrow { margin: 0 0 8px; color: #475569; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+      .lead { color: #334155; font-size: 18px; }
+      .toc { margin: 28px 0 8px; padding: 18px 22px; border: 1px solid #e2e8f0; border-radius: 16px; background: #f8fafc; }
+      .toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+      .toc li { break-inside: avoid; margin: 0 0 6px; }
+      .toc a { color: #0f172a; text-decoration: none; }
+      .toc a:hover { text-decoration: underline; }
+      section { scroll-margin-top: 16px; }
+      section + section { margin-top: 40px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+      h2 { font-size: 24px; letter-spacing: -.02em; }
+      h3 { margin: 22px 0 6px; font-size: 17px; }
+      ol, ul { padding-left: 24px; }
+      .note { margin: 16px 0; padding: 12px 16px; border-left: 3px solid #2563eb; border-radius: 0 12px 12px 0; background: #eff6ff; }
+      .problem { margin: 18px 0; }
+      .problem h3 { margin-bottom: 4px; }
+      .problem p { margin: 4px 0; }
+      kbd { padding: 1px 6px; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 6px; background: #f8fafc; font: 13px/1.6 ui-monospace, monospace; }
+      code { padding: 1px 6px; border-radius: 6px; background: #f1f5f9; font: 14px ui-monospace, monospace; overflow-wrap: anywhere; }
+      .lang { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 999px; background: white; color: #0f172a; cursor: pointer; }
+      .lang:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+      .top { display: inline-block; margin-top: 32px; font-size: 14px; }
+      @media (max-width: 640px) { .toc ol { columns: 1; } .lead { font-size: 17px; } }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a class="brand" href="/"><img src="/logo.png" alt="" />Kora</a>
+        <nav aria-label="Public pages">
+          <a href="/about/">About</a><a href="/guide/" aria-current="page">Guide</a><a href="/privacy/">Privacy</a><a href="/contact">Contact</a>
+          <button class="lang" id="lang" type="button" lang="vi">Tiếng Việt</button>
+        </nav>
+      </header>
+
+      <!-- ===================== ENGLISH ===================== -->
+      <main id="en" lang="en">
+        <p class="eyebrow">Guide</p>
+        <h1>Using Kora</h1>
+        <p class="lead">Everything from your first task to the Beat Grid, in a few minutes of reading.</p>
+
+        <nav class="toc" aria-label="Contents">
+          <ol>
+            <li><a href="#en-welcome">Welcome to Kora</a></li>
+            <li><a href="#en-start">Getting started</a></li>
+            <li><a href="#en-tasks">Tasks and boards</a></li>
+            <li><a href="#en-today">Today</a></li>
+            <li><a href="#en-notes">Notes</a></li>
+            <li><a href="#en-focus">Focus and the Focus Dock</a></li>
+            <li><a href="#en-companion">Set up the Music Companion</a></li>
+            <li><a href="#en-beat">The Beat Grid</a></li>
+            <li><a href="#en-sync">Enhanced Beat Sync</a></li>
+            <li><a href="#en-problems">Common problems</a></li>
+            <li><a href="#en-privacy">Privacy and contact</a></li>
+          </ol>
+        </nav>
+
+        <section id="en-welcome">
+          <h2>Welcome to Kora</h2>
+          <p>Kora is a calm place to plan your work and then focus on it. You keep tasks on boards, pick a few for today, and work through them with a focus timer. While you work, Kora can show and control the music you play in your browser, and light up a Beat Grid in time with it.</p>
+          <ul>
+            <li><strong>Web:</strong> open <a href="https://koraspace.online/">koraspace.online</a> in Chrome, Edge or Brave.</li>
+            <li><strong>Windows app:</strong> the same Kora, plus a Focus Dock that can stay on top of other windows.</li>
+          </ul>
+          <p>Kora is in Early Access. Features may change, and Beat Grid timing is still being refined.</p>
+        </section>
+
+        <section id="en-start">
+          <h2>Getting started</h2>
+          <ol>
+            <li>Open Kora and sign in. Kora brings you back to the page you were trying to open.</li>
+            <li>To use the Windows app, choose <strong>Download Kora</strong> in the header and run the installer.</li>
+            <li>Open your profile picture, then <strong>Settings</strong>, to change your name, picture and language (English or Tiếng Việt). Language changes apply immediately.</li>
+            <li>In the dock settings, <strong>Appearance</strong> switches between System, Light and Dark.</li>
+          </ol>
+          <h3>Updates</h3>
+          <p>On the web, when a new version is ready Kora shows <em>“A new version of Kora is ready.”</em> Choose <strong>Reload</strong>. In the Windows app, choose <strong>Update</strong> when it appears; updates are signed and install in place.</p>
+        </section>
+
+        <section id="en-tasks">
+          <h2>Tasks and boards</h2>
+          <ol>
+            <li>Open <strong>Board</strong>. Columns hold your tasks, for example To-do, Doing and Done.</li>
+            <li>Add a task to a column, then click it to open the task editor. Give it a description, a priority, a due date, a checklist, labels and links.</li>
+            <li>Drag a card to move it. With a keyboard, focus the card's grip, press <kbd>Space</kbd>, move with the arrow keys and press <kbd>Space</kbd> again.</li>
+            <li>Drag a task into <strong>Done</strong>, or mark it done anywhere in Kora, to complete it. Dragging it out again reopens it.</li>
+          </ol>
+          <p>Switch the board view to <strong>Calendar</strong> to see due dates by month or day, or to <strong>Table</strong> to sort a list. Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to open the command palette and jump to Home, Today, Board, Calendar, Table or Focus.</p>
+          <p>Signed-in workspaces can be shared: invite people from <strong>Members &amp; invitations</strong>, and changes sync for everyone in real time.</p>
+        </section>
+
+        <section id="en-today">
+          <h2>Today</h2>
+          <ol>
+            <li>Open <strong>Today</strong>. Kora lists what is overdue and due today.</li>
+            <li>Choose <strong>Add to plan</strong> on up to three tasks. These are your focus tasks for the day.</li>
+            <li>Start Focus from a planned task, or mark it done right there. Finished tasks stay in the plan as small completed rows.</li>
+          </ol>
+          <p>Home shows <strong>Start here</strong>: the first unfinished task from your plan, so you always know what is next.</p>
+        </section>
+
+        <section id="en-notes">
+          <h2>Notes</h2>
+          <p>Use <strong>Quick note</strong> in the header, a task, or Focus to capture a thought without leaving what you are doing. Just start typing. You can pin a quick note to a task. In the card inside Kora, the note menu also has <strong>History</strong> with earlier versions.</p>
+          <p>In the Windows app, quick notes open as small floating notes beside Kora, up to five at a time. To write in a card inside Kora instead, turn off <strong>Open Quick Notes as floating notes</strong> in Settings.</p>
+          <p>Open <strong>Notes</strong> to see every note:</p>
+          <ul>
+            <li>Add <strong>labels</strong> to group notes. Use <code>/</code> for nested labels, for example Work/Projects.</li>
+            <li><strong>Pin</strong> a note to keep it first, or <strong>Archive</strong> it to put it away without deleting it.</li>
+            <li>Type <code>[ ]</code> at the start of a line to make a checklist.</li>
+            <li>Press <kbd>/</kbd> to search and <kbd>C</kbd> to start a new note.</li>
+          </ul>
+          <h3>On your phone</h3>
+          <p>Open <a href="https://koraspace.online/phone">koraspace.online/phone</a> and sign in to read your notes. It is reading only for now; edit notes in Kora on your computer.</p>
+        </section>
+
+        <section id="en-focus">
+          <h2>Focus and the Focus Dock</h2>
+          <ol>
+            <li>Open a task and choose <strong>Start focus session</strong>, or open <strong>Focus</strong> from the navigation. Save any changes to the task first.</li>
+            <li>Write the one concrete step for this session, then start the timer.</li>
+            <li>The Focus Dock has three tabs: <strong>Tasks</strong>, <strong>Music</strong> and <strong>Beat grid</strong>. They share one timer and one music player. If you only see the timer, choose <strong>Show tasks, music and beat grid</strong> at the top of the dock.</li>
+            <li>When you are finished for the day, choose <strong>End day</strong> to review what you did.</li>
+          </ol>
+          <h3>Timer</h3>
+          <p>Kora uses a Pomodoro timer: 25 minutes of focus, a 5-minute short break and a 15-minute long break by default. Change the lengths under <strong>Timer settings</strong> in the dock settings (the gear on the dock). New lengths apply to the next session.</p>
+          <h3>Keep the dock on top</h3>
+          <ul>
+            <li><strong>Web (Chrome, Edge):</strong> choose <strong>Pop out dock</strong> to move the dock into a small window that stays above your other tabs. <strong>Return dock to tab</strong> puts it back. Browsers that cannot do this show the option as unavailable.</li>
+            <li><strong>Windows app:</strong> the Dock button turns Kora into a compact, always-on-top dock. Return to the workspace the same way.</li>
+          </ul>
+        </section>
+
+        <section id="en-companion">
+          <h2>Set up the Music Companion</h2>
+          <p>The Kora Music Companion is a browser extension. It lets the dock show the song, play and pause it, and drive the Beat Grid. It works in <strong>Chrome, Edge and Brave</strong> with YouTube, YouTube Music, SoundCloud, Spotify, Apple Music, Deezer and Tidal. It is not in the browser stores yet, so you install it by hand once.</p>
+          <h3>Web</h3>
+          <ol>
+            <li>Open the <a href="/music-companion.html">Companion setup page</a> and choose <strong>Download music extension</strong>.</li>
+            <li>Unzip the file and keep the folder somewhere it will stay.</li>
+            <li>Open your browser's extensions page: <code>chrome://extensions</code> (Chrome), <code>edge://extensions</code> (Edge) or <code>brave://extensions</code> (Brave).</li>
+            <li>Turn on <strong>Developer mode</strong>, choose <strong>Load unpacked</strong> and pick the unzipped folder.</li>
+            <li>Pin the Kora icon to your toolbar, then refresh Kora and open the Focus Dock.</li>
+          </ol>
+          <h3>Windows app</h3>
+          <ol>
+            <li>Open the dock settings and choose <strong>Install or update Companion</strong>.</li>
+            <li>Kora shows a folder. Use <strong>Copy folder path</strong>, then in your browser's extensions page turn on <strong>Developer mode</strong>, choose <strong>Load unpacked</strong> and pick that folder.</li>
+          </ol>
+          <h3>Updating the Companion</h3>
+          <ol>
+            <li>Windows app: choose <strong>Install or update Companion</strong> again. Web: download it again and replace the files in your folder.</li>
+            <li>On the extensions page, click <strong>Reload</strong> on Kora Music Companion.</li>
+            <li>Reload your music tabs (for example YouTube) and refresh Kora.</li>
+          </ol>
+          <p class="note">Keep only <strong>one</strong> Kora Music Companion turned on. If the extensions page shows more than one, turn off or remove the others.</p>
+        </section>
+
+        <section id="en-beat">
+          <h2>The Beat Grid</h2>
+          <p>The Beat Grid lights up in time with your music. It has four rows: <strong>Kick</strong>, <strong>Snare</strong>, <strong>Hat</strong> and <strong>Bass</strong>.</p>
+          <ol>
+            <li>Play a song in a supported music tab in the same browser and profile as Kora.</li>
+            <li>On the music tab, click the Kora Music Companion icon once. This lets the Companion hear the tab.</li>
+            <li>Open the <strong>Beat grid</strong> tab in the Focus Dock.</li>
+          </ol>
+          <p>The Music tab tells you where the beats come from:</p>
+          <ul>
+            <li><strong>Live beats</strong>: analysed from the audio in your browser right now. It may add which rows are active, for example “Live beats · Bass only”.</li>
+            <li><strong>Beats · saved analysis</strong>: this song was analysed before.</li>
+            <li><strong>Beat lights paused · no audio analysis</strong>: Kora cannot hear the tab yet. Click the Companion icon on the music tab.</li>
+          </ul>
+          <h3>Beat Grid settings</h3>
+          <p>Open the dock settings:</p>
+          <ul>
+            <li><strong>Palette</strong>: Bloom or Ultraviolet colours.</li>
+            <li><strong>Colours from the video</strong>: On takes the colours from the song you are playing; Off uses the Kora palette.</li>
+            <li><strong>Beat grid look</strong>: Balanced, or High contrast for brighter flashes.</li>
+            <li><strong>Motion</strong>: follow your system setting, or Reduced for steady markers instead of flashes.</li>
+          </ul>
+          <p>Busy songs can cause missed or extra flashes, and other sound in the same browser, such as a call, can affect them.</p>
+        </section>
+
+        <section id="en-sync">
+          <h2>Enhanced Beat Sync</h2>
+          <p>Detecting a beat takes a moment, so flashes can land slightly after you hear the drum. Enhanced Beat Sync plays the music about <strong>0.17 seconds later</strong> so the flashes land on the beat.</p>
+          <ol>
+            <li>In the Music tab, find <strong>Enhanced Beat Sync</strong> and choose <strong>Turn on</strong>. You can also turn it on in the dock settings.</li>
+            <li>Read the note and confirm. A playing song pauses for a moment while it switches.</li>
+            <li>If Kora asks, click the Companion icon on the music tab once.</li>
+          </ol>
+          <p>The status shows <strong>Off</strong>, <strong>Preparing</strong>, <strong>On</strong>, <strong>Unavailable</strong> or <strong>Error</strong>. With sync on, YouTube video sound is about 0.17 seconds behind the picture. Choose <strong>Turn off</strong> to play music without delay again.</p>
+        </section>
+
+        <section id="en-problems">
+          <h2>Common problems</h2>
+
+          <div class="problem">
+            <h3>“Your browser still runs Companion …”</h3>
+            <p>An older Companion is loaded in your browser.</p>
+            <ol>
+              <li>In the dock settings choose <strong>Install or update Companion</strong> (Windows app), or download the Companion again (web).</li>
+              <li>On the extensions page, click <strong>Reload</strong> on Kora Music Companion. Make sure it is the copy in the folder Kora showed you.</li>
+              <li>Turn off any other Kora Music Companion.</li>
+              <li>Reload the YouTube or music tab, then try again.</li>
+            </ol>
+          </div>
+
+          <div class="problem">
+            <h3>Two Companions are installed</h3>
+            <p>Only one should be on at a time, or the dock may talk to the wrong one. On the extensions page keep one Kora Music Companion turned on and turn off or remove the rest. Then reload your music tabs.</p>
+          </div>
+
+          <div class="problem">
+            <h3>Changes to the Companion did nothing</h3>
+            <p>A music tab keeps the old Companion until it is reloaded. After you install, update, reload or turn off the Companion, reload the YouTube or music tab and refresh Kora.</p>
+          </div>
+
+          <div class="problem">
+            <h3>No song shows up in the dock</h3>
+            <p>Press play in the music tab once. Keep Kora and the music in the same browser and the same profile, then refresh Kora. If Kora says <em>“Refresh your Kora tab to reconnect music controls”</em>, do that.</p>
+          </div>
+
+          <div class="problem">
+            <h3>The Beat Grid stays gray</h3>
+            <p>Click the Kora Music Companion icon on the music tab. If you see <em>“Update your music companion to try live beats on this player”</em>, update the Companion as described above.</p>
+          </div>
+
+          <div class="problem">
+            <h3>“Turning off is not confirmed”</h3>
+            <p>Enhanced Beat Sync could not confirm it stopped. Close the music tab to restore normal sound, then open it again.</p>
+          </div>
+
+          <div class="problem">
+            <h3>“Pop out unavailable”</h3>
+            <p>Your browser cannot open the floating dock window. Use Chrome or Edge, or use the Windows app's Dock.</p>
+          </div>
+        </section>
+
+        <section id="en-privacy">
+          <h2>Privacy and contact</h2>
+          <p>Beat analysis happens on your device. The Companion does not record or upload your audio. Read the <a href="/music-companion-privacy.html">Companion privacy details</a> and the <a href="/privacy/">Kora privacy policy</a>.</p>
+          <p>Something not covered here? Use the <a href="/contact">contact form</a> or email <a href="mailto:contact@koraspace.online">contact@koraspace.online</a>.</p>
+        </section>
+
+        <a class="top" href="#en">↑ Back to top</a>
+      </main>
+
+      <!-- ===================== TIẾNG VIỆT ===================== -->
+      <main id="vi" lang="vi" hidden>
+        <p class="eyebrow">Hướng dẫn</p>
+        <h1>Dùng Kora</h1>
+        <p class="lead">Từ việc đầu tiên đến Lưới nhịp, chỉ trong vài phút đọc.</p>
+
+        <nav class="toc" aria-label="Mục lục">
+          <ol>
+            <li><a href="#vi-welcome">Giới thiệu Kora</a></li>
+            <li><a href="#vi-start">Bắt đầu</a></li>
+            <li><a href="#vi-tasks">Việc và bảng</a></li>
+            <li><a href="#vi-today">Hôm nay</a></li>
+            <li><a href="#vi-notes">Ghi chú</a></li>
+            <li><a href="#vi-focus">Tập trung và Focus Dock</a></li>
+            <li><a href="#vi-companion">Cài Music Companion</a></li>
+            <li><a href="#vi-beat">Lưới nhịp (Beat Grid)</a></li>
+            <li><a href="#vi-sync">Đồng bộ nhịp nâng cao</a></li>
+            <li><a href="#vi-problems">Sự cố thường gặp</a></li>
+            <li><a href="#vi-privacy">Quyền riêng tư và liên hệ</a></li>
+          </ol>
+        </nav>
+
+        <section id="vi-welcome">
+          <h2>Giới thiệu Kora</h2>
+          <p>Kora là nơi yên tĩnh để lên kế hoạch rồi tập trung làm việc. Bạn giữ việc trên các bảng, chọn vài việc cho hôm nay và làm lần lượt với đồng hồ tập trung. Trong lúc làm, Kora có thể hiện và điều khiển nhạc bạn đang mở trong trình duyệt, đồng thời cho Lưới nhịp sáng theo nhạc.</p>
+          <ul>
+            <li><strong>Web:</strong> mở <a href="https://koraspace.online/">koraspace.online</a> trên Chrome, Edge hoặc Brave.</li>
+            <li><strong>Ứng dụng Windows:</strong> vẫn là Kora, thêm Focus Dock có thể luôn nằm trên các cửa sổ khác.</li>
+          </ul>
+          <p>Kora đang ở giai đoạn Early Access. Tính năng có thể thay đổi, và độ khớp của Lưới nhịp vẫn đang được cải thiện.</p>
+        </section>
+
+        <section id="vi-start">
+          <h2>Bắt đầu</h2>
+          <ol>
+            <li>Mở Kora và đăng nhập. Kora sẽ đưa bạn về trang bạn định mở.</li>
+            <li>Để dùng ứng dụng Windows, chọn <strong>Tải Kora</strong> trên thanh đầu trang và chạy trình cài đặt.</li>
+            <li>Bấm ảnh đại diện, rồi <strong>Cài đặt</strong>, để đổi tên, ảnh và ngôn ngữ (English hoặc Tiếng Việt). Ngôn ngữ đổi ngay lập tức.</li>
+            <li>Trong <strong>Cài đặt dock</strong>, mục <strong>Giao diện</strong> cho chọn Hệ thống, Sáng hoặc Tối.</li>
+          </ol>
+          <h3>Cập nhật</h3>
+          <p>Trên web, khi có bản mới Kora hiện <em>“Đã có phiên bản Kora mới.”</em> Chọn <strong>Tải lại</strong>. Trong ứng dụng Windows, chọn <strong>Cập nhật</strong> khi nút này xuất hiện; bản cập nhật được ký số và cài đè lên bản cũ.</p>
+        </section>
+
+        <section id="vi-tasks">
+          <h2>Việc và bảng</h2>
+          <ol>
+            <li>Mở <strong>Bảng</strong>. Các cột chứa việc của bạn, ví dụ Cần làm, Đang làm và Xong.</li>
+            <li>Thêm việc vào một cột, rồi bấm vào để mở trình chỉnh sửa. Thêm mô tả, mức ưu tiên, hạn chót, danh sách kiểm, nhãn và liên kết.</li>
+            <li>Kéo thẻ để di chuyển. Bằng bàn phím: chọn tay nắm của thẻ, nhấn <kbd>Space</kbd>, di chuyển bằng phím mũi tên rồi nhấn <kbd>Space</kbd> lần nữa.</li>
+            <li>Kéo việc vào cột <strong>Xong</strong>, hoặc đánh dấu xong ở bất kỳ đâu trong Kora, để hoàn thành. Kéo ra lại để mở lại việc.</li>
+          </ol>
+          <p>Đổi chế độ xem sang <strong>Lịch</strong> để xem hạn chót theo tháng hoặc ngày, hoặc <strong>Bảng danh sách</strong> để sắp xếp. Nhấn <kbd>Ctrl</kbd> + <kbd>K</kbd> để mở <strong>Bảng lệnh</strong> và chuyển nhanh tới Trang chủ, Hôm nay, Bảng, Lịch, Bảng danh sách hoặc Tập trung.</p>
+          <p>Không gian làm việc khi đã đăng nhập có thể chia sẻ: mời người khác trong <strong>Thành viên &amp; lời mời</strong>, mọi thay đổi được đồng bộ tức thì cho mọi người.</p>
+        </section>
+
+        <section id="vi-today">
+          <h2>Hôm nay</h2>
+          <ol>
+            <li>Mở <strong>Hôm nay</strong>. Kora liệt kê việc quá hạn và việc đến hạn hôm nay.</li>
+            <li>Chọn <strong>Thêm vào kế hoạch</strong> cho tối đa ba việc. Đó là các việc tập trung trong ngày.</li>
+            <li>Bắt đầu tập trung từ một việc trong kế hoạch, hoặc đánh dấu xong ngay tại đó. Việc đã xong vẫn nằm trong kế hoạch dưới dạng dòng thu gọn.</li>
+          </ol>
+          <p>Trang chủ hiện <strong>Bắt đầu từ đây</strong>: việc chưa xong đầu tiên trong kế hoạch, để bạn luôn biết việc tiếp theo.</p>
+        </section>
+
+        <section id="vi-notes">
+          <h2>Ghi chú</h2>
+          <p>Dùng <strong>Ghi chú nhanh</strong> trên thanh đầu trang, trong một việc hoặc trong Tập trung để ghi lại ý tưởng mà không rời việc đang làm. Mở ra là gõ được ngay. Bạn có thể ghim ghi chú nhanh vào một việc. Với thẻ bên trong Kora, menu của ghi chú còn có <strong>Lịch sử</strong> để xem lại các bản cũ.</p>
+          <p>Trong ứng dụng Windows, ghi chú nhanh mở thành các ghi chú nổi nhỏ cạnh Kora, tối đa năm cái cùng lúc. Nếu muốn viết trong thẻ bên trong Kora, tắt <strong>Mở Ghi chú nhanh dạng ghi chú nổi</strong> trong Cài đặt.</p>
+          <p>Mở <strong>Ghi chú</strong> để xem mọi ghi chú:</p>
+          <ul>
+            <li>Thêm <strong>nhãn</strong> để gom nhóm. Dùng <code>/</code> cho nhãn lồng nhau, ví dụ Công việc/Dự án.</li>
+            <li><strong>Ghim</strong> để ghi chú luôn nằm đầu, hoặc <strong>Lưu trữ</strong> để cất đi mà không xóa.</li>
+            <li>Gõ <code>[ ]</code> ở đầu dòng để tạo danh sách việc cần làm.</li>
+            <li>Nhấn <kbd>/</kbd> để tìm và <kbd>C</kbd> để tạo ghi chú mới.</li>
+          </ul>
+          <h3>Trên điện thoại</h3>
+          <p>Mở <a href="https://koraspace.online/phone">koraspace.online/phone</a> và đăng nhập để đọc ghi chú. Hiện chỉ đọc được; hãy sửa ghi chú trong Kora trên máy tính.</p>
+        </section>
+
+        <section id="vi-focus">
+          <h2>Tập trung và Focus Dock</h2>
+          <ol>
+            <li>Mở một việc và chọn <strong>Bắt đầu phiên tập trung</strong>, hoặc mở <strong>Tập trung</strong> từ thanh điều hướng. Hãy lưu thay đổi của việc trước.</li>
+            <li>Viết một bước cụ thể cho phiên này, rồi bắt đầu đồng hồ.</li>
+            <li>Focus Dock có ba thẻ: <strong>Việc</strong>, <strong>Nhạc</strong> và <strong>Lưới nhịp</strong>. Cả ba dùng chung một đồng hồ và một trình phát nhạc. Nếu chỉ thấy đồng hồ, chọn <strong>Hiện việc, nhạc và lưới nhịp</strong> ở đầu dock.</li>
+            <li>Khi xong việc trong ngày, chọn <strong>Kết ngày</strong> để xem lại những gì bạn đã làm.</li>
+          </ol>
+          <h3>Đồng hồ</h3>
+          <p>Kora dùng đồng hồ Pomodoro: mặc định 25 phút tập trung, nghỉ ngắn 5 phút và nghỉ dài 15 phút. Đổi thời lượng trong <strong>Cài đặt hẹn giờ</strong> ở <strong>Cài đặt dock</strong> (biểu tượng bánh răng trên dock). Thời lượng mới áp dụng cho phiên tiếp theo.</p>
+          <h3>Giữ dock luôn ở trên</h3>
+          <ul>
+            <li><strong>Web (Chrome, Edge):</strong> chọn <strong>Mở dock nổi</strong> để đưa dock vào một cửa sổ nhỏ nằm trên các thẻ khác. <strong>Đưa dock về thẻ</strong> để trả lại. Trình duyệt không hỗ trợ sẽ hiện tùy chọn này là không dùng được.</li>
+            <li><strong>Ứng dụng Windows:</strong> nút Dock biến Kora thành một dock gọn, luôn nằm trên. Bấm lại để về không gian làm việc.</li>
+          </ul>
+        </section>
+
+        <section id="vi-companion">
+          <h2>Cài Music Companion</h2>
+          <p>Kora Music Companion là một tiện ích trình duyệt. Nó cho dock hiện tên bài, phát và tạm dừng nhạc, và điều khiển Lưới nhịp. Tiện ích chạy trên <strong>Chrome, Edge và Brave</strong> với YouTube, YouTube Music, SoundCloud, Spotify, Apple Music, Deezer và Tidal. Tiện ích chưa có trên cửa hàng trình duyệt nên bạn cài thủ công một lần.</p>
+          <h3>Web</h3>
+          <ol>
+            <li>Mở <a href="/music-companion.html?lang=vi">trang cài Companion</a> và chọn tải tiện ích nhạc.</li>
+            <li>Giải nén tệp và giữ thư mục ở một chỗ cố định.</li>
+            <li>Mở trang tiện ích của trình duyệt: <code>chrome://extensions</code> (Chrome), <code>edge://extensions</code> (Edge) hoặc <code>brave://extensions</code> (Brave).</li>
+            <li>Bật <strong>Developer mode</strong> (Chế độ dành cho nhà phát triển), chọn <strong>Load unpacked</strong> (Tải tiện ích đã giải nén) và chọn thư mục vừa giải nén.</li>
+            <li>Ghim biểu tượng Kora lên thanh công cụ, rồi tải lại Kora và mở Focus Dock.</li>
+          </ol>
+          <h3>Ứng dụng Windows</h3>
+          <ol>
+            <li>Mở <strong>Cài đặt dock</strong> và chọn <strong>Cài đặt hoặc cập nhật Companion</strong>.</li>
+            <li>Kora hiện một thư mục. Dùng <strong>Sao chép đường dẫn thư mục</strong>, rồi trên trang tiện ích của trình duyệt bật <strong>Developer mode</strong>, chọn <strong>Load unpacked</strong> và chọn thư mục đó.</li>
+          </ol>
+          <h3>Cập nhật Companion</h3>
+          <ol>
+            <li>Ứng dụng Windows: chọn lại <strong>Cài đặt hoặc cập nhật Companion</strong>. Web: tải lại tiện ích và thay các tệp trong thư mục cũ.</li>
+            <li>Trên trang tiện ích, bấm <strong>Reload</strong> (Tải lại) ở Kora Music Companion.</li>
+            <li>Tải lại các thẻ nhạc (ví dụ YouTube) và tải lại Kora.</li>
+          </ol>
+          <p class="note">Chỉ bật <strong>một</strong> Kora Music Companion. Nếu trang tiện ích có nhiều bản, hãy tắt hoặc gỡ các bản còn lại.</p>
+        </section>
+
+        <section id="vi-beat">
+          <h2>Lưới nhịp (Beat Grid)</h2>
+          <p>Lưới nhịp sáng theo nhạc của bạn. Lưới có bốn hàng: <strong>Kick</strong>, <strong>Snare</strong>, <strong>Hat</strong> và <strong>Bass</strong>.</p>
+          <ol>
+            <li>Phát một bài trong thẻ nhạc được hỗ trợ, cùng trình duyệt và cùng hồ sơ với Kora.</li>
+            <li>Trên thẻ nhạc, bấm biểu tượng Kora Music Companion một lần. Việc này cho phép Companion nghe âm thanh của thẻ.</li>
+            <li>Mở thẻ <strong>Lưới nhịp</strong> trong Focus Dock.</li>
+          </ol>
+          <p>Thẻ Nhạc cho biết nhịp đến từ đâu:</p>
+          <ul>
+            <li><strong>Nhịp trực tiếp</strong>: phân tích ngay từ âm thanh trong trình duyệt. Có thể kèm các hàng đang hoạt động, ví dụ chỉ có Bass.</li>
+            <li><strong>Nhịp · dữ liệu đã phân tích</strong>: bài này đã được phân tích trước đó.</li>
+            <li><strong>Đèn nhịp tạm dừng · chưa có phân tích âm thanh</strong>: Kora chưa nghe được thẻ nhạc. Bấm biểu tượng Companion trên thẻ nhạc.</li>
+          </ul>
+          <h3>Cài đặt Lưới nhịp</h3>
+          <p>Mở <strong>Cài đặt dock</strong>:</p>
+          <ul>
+            <li><strong>Bảng màu</strong>: màu Bloom hoặc Ultraviolet.</li>
+            <li><strong>Màu theo video</strong>: Bật để lấy màu từ bài đang phát; Tắt để dùng bảng màu Kora.</li>
+            <li><strong>Kiểu lưới nhịp</strong>: Cân bằng, hoặc Tương phản cao để đèn sáng rõ hơn.</li>
+            <li><strong>Chuyển động</strong>: theo tùy chọn hệ thống, hoặc Giảm để hiện dấu cố định thay vì nhấp nháy.</li>
+          </ul>
+          <p>Bài nhạc dày có thể làm đèn sáng thiếu hoặc thừa, và âm thanh khác trong cùng trình duyệt, như cuộc gọi, cũng có thể ảnh hưởng.</p>
+        </section>
+
+        <section id="vi-sync">
+          <h2>Đồng bộ nhịp nâng cao</h2>
+          <p>Nhận ra một nhịp cần một chút thời gian, nên đèn có thể sáng hơi sau tiếng trống. Đồng bộ nhịp nâng cao phát nhạc chậm khoảng <strong>0,17 giây</strong> để đèn sáng đúng nhịp.</p>
+          <ol>
+            <li>Trong thẻ Nhạc, tìm <strong>Đồng bộ nhịp nâng cao</strong> và chọn <strong>Bật</strong>. Bạn cũng có thể bật trong Cài đặt dock.</li>
+            <li>Đọc ghi chú rồi xác nhận. Bài đang phát sẽ tạm dừng một chút khi chuyển.</li>
+            <li>Nếu Kora yêu cầu, bấm biểu tượng Companion trên thẻ nhạc một lần.</li>
+          </ol>
+          <p>Trạng thái có thể là <strong>Tắt</strong>, <strong>Đang chuẩn bị</strong>, <strong>Bật</strong>, <strong>Không khả dụng</strong> hoặc <strong>Lỗi</strong>. Khi bật, tiếng video YouTube chậm hơn hình khoảng 0,17 giây. Chọn <strong>Tắt</strong> để nhạc phát không trễ như cũ.</p>
+        </section>
+
+        <section id="vi-problems">
+          <h2>Sự cố thường gặp</h2>
+
+          <div class="problem">
+            <h3>“Trình duyệt vẫn chạy Companion …”</h3>
+            <p>Thông báo này nghĩa là trình duyệt đang chạy một bản Companion cũ.</p>
+            <ol>
+              <li>Trong Cài đặt dock, chọn <strong>Cài đặt hoặc cập nhật Companion</strong> (ứng dụng Windows), hoặc tải lại Companion (web).</li>
+              <li>Trên trang tiện ích, bấm <strong>Reload</strong> ở Kora Music Companion. Kiểm tra đó đúng là bản trong thư mục Kora đã chỉ.</li>
+              <li>Tắt mọi bản Kora Music Companion khác.</li>
+              <li>Tải lại thẻ YouTube hoặc thẻ nhạc, rồi thử lại.</li>
+            </ol>
+          </div>
+
+          <div class="problem">
+            <h3>Cài hai bản Companion</h3>
+            <p>Chỉ nên bật một bản, nếu không dock có thể kết nối nhầm bản. Trên trang tiện ích, giữ một Kora Music Companion đang bật, tắt hoặc gỡ các bản còn lại. Sau đó tải lại các thẻ nhạc.</p>
+          </div>
+
+          <div class="problem">
+            <h3>Thay đổi Companion nhưng không thấy tác dụng</h3>
+            <p>Thẻ nhạc vẫn dùng bản Companion cũ cho đến khi được tải lại. Sau khi cài, cập nhật, tải lại hoặc tắt Companion, hãy tải lại thẻ YouTube hoặc thẻ nhạc và tải lại Kora.</p>
+          </div>
+
+          <div class="problem">
+            <h3>Dock không hiện bài hát</h3>
+            <p>Nhấn phát trong thẻ nhạc một lần. Mở Kora và nhạc trong cùng trình duyệt và cùng hồ sơ, rồi tải lại Kora. Nếu Kora yêu cầu tải lại thẻ Kora để kết nối lại, hãy làm theo.</p>
+          </div>
+
+          <div class="problem">
+            <h3>Lưới nhịp vẫn xám</h3>
+            <p>Bấm biểu tượng Kora Music Companion trên thẻ nhạc. Nếu Kora báo cần cập nhật Companion để thử nhịp trực tiếp trên trình phát này, hãy cập nhật như hướng dẫn ở trên.</p>
+          </div>
+
+          <div class="problem">
+            <h3>“Chưa xác nhận đã tắt”</h3>
+            <p>Đồng bộ nhịp nâng cao chưa xác nhận được là đã dừng. Đóng thẻ nhạc để âm thanh trở lại bình thường, rồi mở lại.</p>
+          </div>
+
+          <div class="problem">
+            <h3>“Không hỗ trợ đồng hồ nổi”</h3>
+            <p>Trình duyệt của bạn không mở được cửa sổ dock nổi. Hãy dùng Chrome hoặc Edge, hoặc dùng Dock của ứng dụng Windows.</p>
+          </div>
+        </section>
+
+        <section id="vi-privacy">
+          <h2>Quyền riêng tư và liên hệ</h2>
+          <p>Việc phân tích nhịp diễn ra trên máy của bạn. Companion không ghi âm và không tải âm thanh của bạn lên. Xem <a href="/music-companion-privacy.html">chi tiết quyền riêng tư của Companion</a> và <a href="/privacy/">chính sách quyền riêng tư của Kora</a>.</p>
+          <p>Chưa tìm thấy câu trả lời? Dùng <a href="/contact">biểu mẫu liên hệ</a> hoặc gửi email tới <a href="mailto:contact@koraspace.online">contact@koraspace.online</a>.</p>
+        </section>
+
+        <a class="top" href="#vi">↑ Về đầu trang</a>
+      </main>
+
+      <footer><span>Kora · koraspace.online</span><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
+    </div>
+    <script>
+      (function () {
+        var button = document.getElementById('lang');
+        var pages = { en: document.getElementById('en'), vi: document.getElementById('vi') };
+        function stored() { try { return localStorage.getItem('kora-guide-lang'); } catch (e) { return null; } }
+        function pick() {
+          var query = new URLSearchParams(location.search).get('lang');
+          if (query === 'vi' || query === 'en') return query;
+          var hash = location.hash.slice(1, 3);
+          if (hash === 'vi' || hash === 'en') return hash;
+          var saved = stored();
+          if (saved === 'vi' || saved === 'en') return saved;
+          return (navigator.language || '').toLowerCase().indexOf('vi') === 0 ? 'vi' : 'en';
+        }
+        function show(lang, remember) {
+          pages.en.hidden = lang !== 'en';
+          pages.vi.hidden = lang !== 'vi';
+          document.documentElement.lang = lang;
+          document.title = lang === 'vi' ? 'Dùng Kora — Hướng dẫn' : 'Using Kora — Guide';
+          button.textContent = lang === 'vi' ? 'English' : 'Tiếng Việt';
+          button.lang = lang === 'vi' ? 'en' : 'vi';
+          if (remember) { try { localStorage.setItem('kora-guide-lang', lang); } catch (e) {} }
+        }
+        var current = pick();
+        show(current, false);
+        if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
+        button.addEventListener('click', function () {
+          current = current === 'en' ? 'vi' : 'en';
+          show(current, true);
+          history.replaceState(null, '', location.pathname + (current === 'vi' ? '?lang=vi' : ''));
+          window.scrollTo(0, 0);
+        });
+      })();
+    </script>
+  </body>
+</html>
