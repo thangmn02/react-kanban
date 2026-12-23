@@ -1,0 +1,80 @@
+name: Supabase keep-alive
+
+# Keeps the hosted Supabase project from pausing for inactivity.
+#
+# Needs, in repository settings:
+#   - variable SUPABASE_URL      (e.g. https://<ref>.supabase.co)
+#   - secret   SUPABASE_ANON_KEY (the public anon key; never the service-role key)
+#
+# Scheduled runs only fire from the default branch (main).
+
+on:
+  schedule:
+    # 06:17 UTC every 2 days. Free-tier projects pause after 7 days without activity.
+    - cron: '17 6 */2 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping Supabase database
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Read from the database with the anon key
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "::error::SUPABASE_URL (variable) or SUPABASE_ANON_KEY (secret) is not set."
+            exit 1
+          fi
+
+          base="${SUPABASE_URL%/}"
+          host="$(printf '%s' "$base" | sed -E 's#^[a-z]+://##; s#/.*$##')"
+
+          # A PostgREST select runs a real query in Postgres. RLS returns no rows to
+          # anon, so the expected body is an empty JSON array. No data is read.
+          url="$base/rest/v1/workspaces?select=id&limit=1"
+          body="$(mktemp)"
+
+          ping() {
+            curl --silent --show-error \
+              --max-time 20 \
+              --output "$body" \
+              --write-out '%{http_code}' \
+              --header "apikey: $SUPABASE_ANON_KEY" \
+              --header "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              --header 'Accept: application/json' \
+              "$url" 2>/dev/null || true
+          }
+
+          # curl prints 000 itself when the connection fails.
+          code="$(ping)"
+          if [ "$code" != "200" ]; then
+            echo "First attempt: HTTP $code from $host. Retrying in 30 seconds."
+            sleep 30
+            code="$(ping)"
+          fi
+
+          if [ "$code" != "200" ]; then
+            echo "::error::Keep-alive failed: HTTP $code from $host."
+            exit 1
+          fi
+
+          if ! grep -Eq '^[[:space:]]*\[' "$body"; then
+            echo "::error::Keep-alive got HTTP 200 from $host, but the body is not a JSON array."
+            exit 1
+          fi
+
+          echo "ok: HTTP $code from $host"
