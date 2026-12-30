@@ -1,10 +1,10 @@
 {
-  "version": "0.1.57",
-  "pub_date": "2026-11-24T18:36:56.588Z",
+  "version": "0.1.58",
+  "pub_date": "2026-12-30T16:10:19.909Z",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://kanthangboard.netlify.app/downloads/Kora-setup.exe?version=0.1.57",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSYTExK2tpc3RSVVBCK01IVUlwYTFaKzZDampGSUp2NGdpdkgxb0JCdWxEelR2dmZoNWNxTDJ6ZlVRdk1SYk8xNFZkcFVpakdPMEdlSDJpc01XdnR6R09IMytLZUppWlFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1NTQ1NDE2CWZpbGU6S29yYV8wLjEuNTdfeDY0LXNldHVwLmV4ZQpCeWc0V1ZKeVFNYVBscHM5dGpPL0hlZVRreDFyY3ZNZWJmMWVpdVVCS2JQWlJJclp4YWZqNmZaUDAxanl0VXNIczhCVkhzMVhNNXFvajROWVpDbjRCZz09Cg=="
+      "url": "https://kanthangboard.netlify.app/downloads/Kora-setup.exe?version=0.1.58",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSYTExK2tpc3RSVUtnSmp1Z1ZGS2ZKUmlrUWw2UXJHRnBMZzlDWGpqRmJIeW9jL2F5OG85TW1jaU1ZTFFhVFRVVktFM00wa1AxNitpT1Z6RlNkYXA1WUowODluYXZMU1FNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjQ3MDE5CWZpbGU6S29yYV8wLjEuNThfeDY0LXNldHVwLmV4ZQpGY1BXSTB3dUVXME13OTJGdmdDQWlvckZIdVYzT0p5Vm9qcHhEOWc4TDMxYmZEeTVHMWlJdGZuWkk4RkFyWU1oMWZVWGVQNCs1Q2R5bzZ6YWRwVDlEdz09Cg=="
     }
   }
 }
