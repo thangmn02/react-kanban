@@ -73,10 +73,13 @@ export function SemanticMotionPattern({session,beat,profile,reduced=false,active
       const row=bands.indexOf(attack.band);
       const cellIndices=semanticOnly?[[...(attack.trace?.id||attack.key)].reduce((sum,c)=>sum+c.charCodeAt(0),0)%8]
         :activeSteps(session!.id,reshuffleEpoch(session?.currentTime||0,beat.tempo?.locked?beat.tempo.bpm:null),row).flatMap((selected,i)=>selected?[i]:[]);
-      const cells=cellIndices.flatMap(index=>{
+      // Saved notes carry a length and keep their pads; a live Lead note is a wave over the whole row.
+      const leadRow=attack.band==='melody'&&!semanticOnly&&!attack.durationMs?[...element.querySelectorAll<HTMLElement>('[data-motion-band="melody"] [data-motion-cell]')]:[];
+      const leadCell=leadRow.length?engine.leadCell(leadRow):undefined;
+      const cells=leadCell?[leadCell]:cellIndices.flatMap(index=>{
         const cell=element.querySelector<HTMLElement>(`[data-motion-band="${attack.band}"] [data-motion-cell="${index}"]`);return cell?[cell]:[];
       });
-      const cell=cells[0],cellIndex=cellIndices[0];
+      const cell=cells[0],cellIndex=leadCell?Number(leadCell.dataset.motionCell):cellIndices[0];
       if(!cell){beatPresentationDiagnostics.record({key:attack.key,band:attack.band,stage:'gate',reason:'no-cell',deadlineMs:attack.deadlineMs,owner,profile,cells:0});continue;}
       const presentation=lateLivePresentation(attack,lateLivePreview);
       if(bursts.current.owner!==owner)bursts.current={owner,next:undefined,index:bursts.current.index};
@@ -93,7 +96,7 @@ export function SemanticMotionPattern({session,beat,profile,reduced=false,active
           if(shown==='pattern'){gateBurst.index++;gateBurst.next=presentation.deadlineMs+interval;continue;}
         }
       }
-      const result=engine.play(presentation,cells);
+      const result=leadCell?engine.leadNote(presentation,leadRow):engine.play(presentation,cells);
       beatPresentationDiagnostics.record({key:attack.key,band:attack.band,stage:'play',reason:result,deadlineMs:attack.deadlineMs,
         presentationTimeMs:presentation.deadlineMs,lateLivePreview:presentation!==attack,
         owner,profile,cells:cells.length,hidden:element.ownerDocument.hidden,active});
@@ -143,6 +146,7 @@ export function SemanticMotionPattern({session,beat,profile,reduced=false,active
       const selected=semanticOnly?[0]:activeSteps(session?.id||'empty',reshuffleEpoch(session?.currentTime||0,beat.tempo?.locked?beat.tempo.bpm:null),4).flatMap((on,i)=>on?[i]:[]);
       selected.forEach(index=>{const cell=element.querySelector<HTMLElement>(`[data-motion-band="melody"] [data-motion-cell="${index}"]`);if(cell)melody.push(cell);});
     }
+    engine.leadSounds(owner&&melodyEnabled&&beat.leadLevel||0);
     engine.sustainMelody(melody,Boolean(owner)&&melodyEnabled&&beat.melody?.active&&beat.melody.note!==gate.current.melodyNote?beat.melody.level:0);
   },[beat,owner,melodyEnabled,semanticOnly,session,melodyEvents,profile,inspect,active,lateLivePreview,reduce]);
   const visible=bands.filter(b=>melodyEnabled||b!=='melody');

@@ -226,3 +226,14 @@ it('uses the installation guide until a trusted store listing is configured', ()
   vi.stubEnv('VITE_MUSIC_EXTENSION_STORE_URL', 'https://evil.example/download');
   expect(getMusicInstallUrl('en')).toBe('/music-companion.html?lang=en');
 });
+it('accepts a live Lead level only as a bounded number with its capture owner', () => {
+  const receive = vi.fn();
+  const unsubscribe = subscribeBeatEvents('song', 'subscription', receive);
+  const emit = (payload: object) => window.dispatchEvent(new MessageEvent('message', { source: window, origin: window.location.origin,
+    data: { channel: 'kanban-music-v1', direction: 'extension-event', event: 'beat', sessionId: 'song', subscriptionId: 'subscription', captureId: 'live', kind: 'lead.level', ...payload } }));
+  emit({ level: .6 }); emit({ level: 0 });
+  expect(receive.mock.calls.map(([event]) => event)).toEqual([{ kind: 'lead.level', captureId: 'live', level: .6 }, { kind: 'lead.level', captureId: 'live', level: 0 }]);
+  for (const bad of [{}, { level: 1.2 }, { level: -.1 }, { level: '1' }, { level: NaN }, { level: .5, captureId: undefined }]) emit(bad);
+  expect(receive).toHaveBeenCalledTimes(2);
+  unsubscribe();
+});

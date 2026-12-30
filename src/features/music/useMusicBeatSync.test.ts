@@ -335,3 +335,23 @@ it('does not let continuing clock updates keep a dead capture live', async () =>
   emit({ kind: 'onset', captureId: 'new', sequence: 1, bands: ['bass'] });
   expect(result.current.onsets).toEqual({ bass: 1 });
 });
+it('holds the live Lead level, drops it when the feed stalls or the capture ends, and never counts it as a beat', async () => {
+  const onClock = vi.fn();
+  const { result } = renderHook(() => useMusicBeatSync('song', onClock));
+  await act(async () => {});
+  emit({ kind: 'sync.state', mode: 'capture', captureId: 'capture' });
+  emit({ kind: 'lead.level', captureId: 'capture', level: .6 });
+  expect(result.current).toMatchObject({ leadLevel: .6, onsets: {} });
+  emit({ kind: 'lead.level', captureId: 'old', level: 1 });
+  expect(result.current.leadLevel).toBe(.6);
+  emit({ kind: 'lead.level', captureId: 'capture', level: 0 });
+  expect(result.current.leadLevel).toBeUndefined();
+  emit({ kind: 'lead.level', captureId: 'capture', level: .8 });
+  await act(async () => { await vi.advanceTimersByTimeAsync(800); });
+  expect(result.current.leadLevel).toBe(.8);
+  await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+  expect(result.current.leadLevel).toBeUndefined();
+  emit({ kind: 'lead.level', captureId: 'capture', level: .8 });
+  emit({ kind: 'sync.state', mode: 'capture', captureId: 'next' });
+  expect(result.current.leadLevel).toBeUndefined();
+});

@@ -29,6 +29,8 @@ export interface MusicBeatState {
   sourceGeneration?:number;
   melody?: MelodyState;
   lead?: LeadProvenance;
+  /** Loudness of the live Lead, 0..1. The fifth row stays lit at this level between its notes. */
+  leadLevel?: number;
   leadAvailability?: LeadAvailability;
   eventPath?: BeatEventPath;
   telemetry?: Record<string, BeatTrace>;
@@ -72,6 +74,7 @@ export function useMusicBeatSync(sessionId: string | undefined, onClock: (sessio
     let melodySequence = -1;
     let presentationClock:MusicClock|undefined;
     let melodyLease: ReturnType<typeof setTimeout> | undefined;
+    let leadLease: ReturnType<typeof setTimeout> | undefined;
     const recent: Record<BeatBand, number[]> = { kick: [], clap: [], hat: [], bass: [], melody: [] };
     const lastAccepted: Record<BeatBand, number> = { kick: -Infinity, clap: -Infinity, hat: -Infinity, bass: -Infinity, melody: -Infinity };
     const lastPercussionTarget: Partial<Record<BeatBand, number>> = {};
@@ -121,7 +124,7 @@ export function useMusicBeatSync(sessionId: string | undefined, onClock: (sessio
           retireCapture();
           liveMode = 'clock';
           clearRates();
-          clearTimeout(melodyLease);
+          clearTimeout(melodyLease); clearTimeout(leadLease);
           setState(current => ({ sessionId: selectedSessionId, mode: 'clock', reason: discontinuity ? 'track-changed' : 'not-playing', onsets: {},
             leadAvailability: current.sessionId === selectedSessionId ? current.leadAvailability : undefined }));
         }
@@ -160,6 +163,17 @@ export function useMusicBeatSync(sessionId: string | undefined, onClock: (sessio
           ? { ...current, melody: event.melody, lead:event.lead, rates: rates(Date.now()), ...diagnostic(current) } : current);
         // A dead/stalled feed must never leave a held note behind.
         melodyLease = setTimeout(() => { telemetry.record('LEASE_EXPIRED', undefined, { captureId }); setState((current) => ({ ...current, melody: undefined, lead: undefined })); }, 700);
+        return;
+      }
+      if (event.kind === 'lead.level') {
+        if (liveMode !== 'capture' || event.captureId !== captureId) { drop('owner'); return; }
+        lastLiveState = Date.now();
+        clearTimeout(leadLease);
+        const level = event.level || undefined;
+        setState((current) => current.sessionId === sessionId && current.mode === 'capture' && current.captureId === event.captureId
+          && current.leadLevel !== level ? { ...current, leadLevel: level } : current);
+        // The Companion repeats the level while the Lead sounds; a stalled feed must go dark by itself.
+        if (level) leadLease = setTimeout(() => setState((current) => ({ ...current, leadLevel: undefined })), 900);
         return;
       }
       let acceptedBands: BeatBand[] = [];
@@ -227,6 +241,7 @@ export function useMusicBeatSync(sessionId: string | undefined, onClock: (sessio
           tickCount: current.mode === event.mode && current.captureId === event.captureId ? current.tickCount : 0,
           melody: current.mode === event.mode && current.captureId === event.captureId ? current.melody : undefined,
           lead: current.mode === event.mode && current.captureId === event.captureId ? current.lead : undefined,
+          leadLevel: current.mode === event.mode && current.captureId === event.captureId ? current.leadLevel : undefined,
           visualAttacks:current.mode===event.mode&&current.captureId===event.captureId?current.visualAttacks:undefined,
           ...(current.telemetry ? { telemetry: current.mode === event.mode && current.captureId === event.captureId ? current.telemetry : undefined } : {}),
         };
@@ -316,7 +331,7 @@ export function useMusicBeatSync(sessionId: string | undefined, onClock: (sessio
       scheduler.reset('stopped', true);
       engine?.stop();
       if (engineOwner.current === engine) engineOwner.current = undefined;
-      clearTimeout(melodyLease);
+      clearTimeout(melodyLease); clearTimeout(leadLease);
       clearInterval(interval);
       clearInterval(watchdog);
       const release = () => { void (eventOptions?.transport ? eventOptions.transport.stop() : requestSync('dock.beat.sync.stop')).catch(() => {}); };

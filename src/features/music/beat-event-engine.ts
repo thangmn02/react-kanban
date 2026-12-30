@@ -23,7 +23,7 @@ const crossSourceTolerance = .04;
 // is only for independently produced cache/local views of one acoustic hit.
 const quantizedOnsetTolerance = .001;
 interface Candidate { row: EventRow; time: number; rank: number; key: string }
-type ScheduledEvent = Extract<BeatEvent, { kind: 'onset' | 'melody.state' | 'tempo.state' | 'tempo.tick' }>;
+type ScheduledEvent = Extract<BeatEvent, { kind: 'onset' | 'melody.state' | 'lead.level' | 'tempo.state' | 'tempo.tick' }>;
 
 // Per playback owner: bounded chunks, requests, semantic merge and scheduling.
 // Local capture stays alive during cache waits and supplies recovery signals.
@@ -343,7 +343,7 @@ export function createBeatEventEngine(options: BeatEventOptions, deliver: (event
       if (!localLive || options.capabilities.tier === 'clock-only' || event.captureId !== localCapture || clock && !active()) {
         telemetry.mark('EVENT_DROPPED', event.telemetry, { reason: 'owner' }); return;
       }
-      if (privateMode && !typedLocal() && (event.kind === 'onset' || event.kind === 'melody.state')) {
+      if (privateMode && !typedLocal() && (event.kind === 'onset' || event.kind === 'melody.state' || event.kind === 'lead.level')) {
         telemetry.mark('EVENT_DROPPED', event.telemetry, { reason: 'disabled' }); return;
       }
       if (event.kind === 'onset') {
@@ -351,6 +351,12 @@ export function createBeatEventEngine(options: BeatEventOptions, deliver: (event
         if (event.sequence !== undefined) localSequence = event.sequence;
       }
       localAt = Date.now();
+      if (event.kind === 'lead.level') {
+        // Saved Lead notes own the row where they exist; the live level only fills the rest.
+        const at = parsePlaybackTiming(event);
+        if (path !== 'degraded' && at && clock && !coverage(at.targetPlaybackTime)) scheduler.enqueue({ ...event, ...at, captureId, eventSource: 'local' });
+        return;
+      }
       if (event.kind === 'melody.state' && !event.melody.active && event.melody.note === 0) {
         for (const [key, item] of pending) if (item.rank === 2 && item.row === 'melody') {
           scheduler.cancelSemantic(key); pending.delete(key);

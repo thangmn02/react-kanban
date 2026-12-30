@@ -46,6 +46,8 @@ export type BeatEvent = ({ kind: 'clock'; clock: MusicClock }
   | { kind: 'sync.state'; mode: 'clock' | 'capture'; reason?: string; captureId?: string; eventPath?: BeatEventPath; capability?: BeatMode }
   | { kind: 'onset'; bands: BeatBand[]; captureId?: string; sequence?: number; duration?: number }
   | { kind: 'melody.state'; captureId: string; melody: MelodyState; lead?: LeadProvenance }
+  /** How loud the live Lead is right now (0 = silent). It holds the fifth row's light; it is never a note or a beat. */
+  | { kind: 'lead.level'; captureId: string; level: number }
   | { kind: 'tempo.state'; captureId: string; tempo: { locked: boolean; bpm: number | null; confidence: number } }
   | { kind: 'tempo.tick'; captureId: string; tick: { step: number; phase: number; beatPosition: number; subdivision: 2 } }) & { telemetry?: BeatTrace[]; eventSource?: BeatEventPath; semanticKey?: string } & Partial<PlaybackTiming> & Partial<SourceFence>;
 
@@ -192,7 +194,7 @@ export function subscribeBeatEvents(sessionId: string, subscriptionId: string, c
   const flush = () => {
     pending = undefined;
     // State establishes the capture owner before its latest semantic event.
-    for (const kind of ['clock', 'sync.state', 'tempo.state', 'tempo.tick', 'onset', 'melody.state']) {
+    for (const kind of ['clock', 'sync.state', 'tempo.state', 'tempo.tick', 'onset', 'melody.state', 'lead.level']) {
       const queued = delayed.get(kind);
       if (!queued) continue;
       if (Date.now() > queued.expiresAt) {
@@ -275,6 +277,9 @@ export function subscribeBeatEvents(sessionId: string, subscriptionId: string, c
       && (message.tempo.bpm === null || typeof message.tempo.bpm === 'number' && Number.isFinite(message.tempo.bpm)
         && message.tempo.bpm >= 60 && message.tempo.bpm <= 180)) receive({ kind: 'tempo.state', captureId: message.captureId,
         tempo: { locked: message.tempo.locked, bpm: message.tempo.bpm, confidence: message.tempo.confidence } });
+    if (message.kind === 'lead.level' && typeof message.captureId === 'string' && message.captureId.length <= 100
+      && typeof message.level === 'number' && message.level >= 0 && message.level <= 1) receive({
+        kind: 'lead.level', captureId: message.captureId, level: message.level });
     if (message.kind === 'tempo.tick' && typeof message.captureId === 'string' && message.captureId.length <= 100
       && Number.isInteger(message.tick?.step) && message.tick.step >= 0 && message.tick.step < 8
       && Number.isFinite(message.tick.phase) && message.tick.phase >= 0 && message.tick.phase < 1

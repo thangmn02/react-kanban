@@ -48,6 +48,13 @@ export function lateLivePresentation(attack:VisualAttack,enabled:boolean,now=Dat
     ?{...attack,deadlineMs:now}:attack;
 }
 
+/**
+ * The live Lead is one voice, so its row moves as one wave instead of separate pads. A note strikes one pad, in step with
+ * the other rows, and its light spills softly over the pads beside it. While the note is held the wave widens and rolls
+ * outward; when it ends the wave closes back onto the pad it came from. The next note strikes further along the row.
+ */
+export const leadMotion={path:[1,3,5,6,4,2],touch:[1,.46,.16],held:[1,.8,.52,.26],rise:70,ripple:40,swell:560,wave:1500,depth:.42,short:340,shortest:140,release:300,close:36} as const;
+
 export type PatternName='heart'|'star'|'diamond'|'nova'|'wave'|'smile'|'note'|'moon'|'arrow'|'plus';
 /** Shown in this order across songs, so consecutive bursts never repeat a shape. */
 export const patternNames:PatternName[]=['heart','star','note','diamond','smile','nova','moon','wave','arrow','plus'];
@@ -119,6 +126,62 @@ export function createSemanticMotion(root:HTMLElement,profile:MotionProfile,redu
     }
     rows.delete(band);
   };
+  type LeadNote={key:string;cells:HTMLElement[];centre:number;start:number;held:boolean;ended:boolean;timers:Set<ReturnType<typeof setTimeout>>};
+  let lead:LeadNote|undefined,leadLevel=0,leadStep=0;
+  /** Pads the Lead owns now, including those still fading out. */
+  const leadPads=new Map<HTMLElement,{note:LeadNote;gain:number;animations:Animation[]}>();
+  const leadLayers=[1,.75,.6];
+  const dropLeadPad=(cell:HTMLElement)=>{
+    const pad=leadPads.get(cell);if(!pad)return;
+    leadPads.delete(cell);pad.animations.forEach(a=>{a.onfinish=null;a.cancel();});layers(cell).forEach(clearTrace);
+    for(const attribute of ['data-motion-active','data-motion-sustain','data-visual-attack'])cell.removeAttribute(attribute);
+  };
+  const leadLater=(note:LeadNote,ms:number,fn:()=>void)=>{const timer=later(ms,()=>{note.timers.delete(timer);fn();});note.timers.add(timer);};
+  const stopLeadTimers=(note:LeadNote)=>{note.timers.forEach(timer=>{clearTimeout(timer);timers.delete(timer);});note.timers.clear();};
+  /** How bright a pad is at this moment, so a new movement goes on from there instead of from dark. */
+  const leadLight=(cell:HTMLElement)=>{
+    if(!leadPads.has(cell))return 0;
+    const shown=Number.parseFloat(root.ownerDocument.defaultView?.getComputedStyle(layers(cell)[0]).opacity??'');
+    return Number.isFinite(shown)?shown:leadPads.get(cell)!.gain;
+  };
+  const leadPadsOf=(note:LeadNote,reach:number)=>note.cells.flatMap((cell,index)=>{const distance=Math.abs(index-note.centre);return distance<reach?[{cell,distance}]:[];});
+  const strikeLead=(note:LeadNote)=>{
+    for(const {cell,distance} of leadPadsOf(note,leadMotion.touch.length)){
+      const gain=leadMotion.touch[distance],before=leadLight(cell),from=distance?before:Math.min(before,.35),to=Math.max(gain,distance?Math.min(before,.6):0);
+      dropLeadPad(cell);
+      const animations=layers(cell).map((element,layer)=>schedule(element.animate([{opacity:from*leadLayers[layer]},{opacity:to*leadLayers[layer]}],
+        {duration:leadMotion.rise+distance*30,delay:distance*leadMotion.ripple,easing:'ease-out',fill:'both'}),note.start));
+      if(distance===0){cell.dataset.motionActive=note.key;animations.push(schedule(cell.animate([...instrumentMotion.melody.cell],{duration:460,easing:ease.melody}),note.start));}
+      leadPads.set(cell,{note,gain:to,animations});
+    }
+  };
+  const holdLead=(note:LeadNote)=>{
+    if(note.held||note.ended)return;
+    note.held=true;stopLeadTimers(note);const at=Math.max(note.start+leadMotion.rise,now());
+    for(const {cell,distance} of leadPadsOf(note,leadMotion.held.length)){
+      let pad=leadPads.get(cell);const from=pad?.note===note?pad.gain:leadLight(cell),gain=leadMotion.held[distance],low=gain*(1-leadMotion.depth*(distance?1:.3));
+      if(pad?.note!==note){dropLeadPad(cell);pad={note,gain,animations:[]};leadPads.set(cell,pad);}
+      pad.gain=gain;cell.dataset.motionSustain='true';
+      layers(cell).forEach((element,layer)=>{
+        const scale=leadLayers[layer],begin=distance*70;
+        pad.animations.push(schedule(element.animate([{opacity:from*scale},{opacity:gain*scale}],{duration:leadMotion.swell,delay:begin,easing:'ease-out',fill:'forwards'}),at),
+          // Each pad breathes a little after the one before it, which reads as a wave rolling outward.
+          schedule(element.animate([{opacity:gain*scale},{opacity:low*scale},{opacity:gain*scale}],{duration:leadMotion.wave,delay:begin+leadMotion.swell+distance*110,iterations:Infinity,easing:'ease-in-out',fill:'none'}),at));
+      });
+    }
+  };
+  const releaseLead=(note:LeadNote|undefined)=>{
+    if(!note||note.ended)return;
+    note.ended=true;stopLeadTimers(note);if(lead===note)lead=undefined;
+    for(const [cell,pad] of [...leadPads]){
+      if(pad.note!==note)continue;
+      const distance=Math.abs(note.cells.indexOf(cell)-note.centre),from=leadLight(cell);cell.removeAttribute('data-motion-sustain');
+      const fades=layers(cell).map((element,layer)=>element.animate([{opacity:from*leadLayers[layer]},{opacity:0}],
+        {duration:leadMotion.release,delay:Math.max(0,leadMotion.held.length-1-distance)*leadMotion.close,easing:'ease-out',fill:'both'}));
+      pad.animations.push(...fades);const last=fades.at(-1);if(last)last.onfinish=()=>{if(leadPads.get(cell)===pad)dropLeadPad(cell);};
+    }
+  };
+  const clearLead=()=>{if(lead){stopLeadTimers(lead);lead.ended=true;lead=undefined;}for(const cell of [...leadPads.keys()])dropLeadPad(cell);};
   const clearExclusive=()=>{
     if(!exclusive)return;
     exclusive.animations.forEach(a=>{a.onfinish=null;a.cancel();});
@@ -127,7 +190,7 @@ export function createSemanticMotion(root:HTMLElement,profile:MotionProfile,redu
   };
   const owned=(deadlineMs:number)=>exclusive!==undefined&&deadlineMs>=exclusive.start&&deadlineMs<exclusive.end;
   const reset=()=>{
-    melodyLevel=0;
+    melodyLevel=0;leadLevel=0;leadStep=0;clearLead();
     timers.forEach(clearTimeout);timers.clear();for(const band of [...rows.keys()])clearRow(band);clearExclusive();
     root.querySelectorAll('[data-reduced-marker]').forEach(e=>e.removeAttribute('data-reduced-marker'));
     root.querySelectorAll<HTMLElement>('[data-beat-trace],[data-semantic]').forEach(clearTrace);
@@ -207,6 +270,28 @@ export function createSemanticMotion(root:HTMLElement,profile:MotionProfile,redu
       if(last)last.onfinish=()=>{if(rows.get(attack.band)?.animations===animations)clearRow(attack.band);};
       return 'animated';
     },
+    /** The pad the next live Lead note strikes. */
+    leadCell(cells:readonly HTMLElement[]):HTMLElement|undefined{return cells[leadMotion.path[leadStep%leadMotion.path.length]%cells.length];},
+    /** A live Lead note: `cells` is the whole row. It closes by itself unless leadSounds says it is held. */
+    leadNote(attack:VisualAttack,cells:readonly HTMLElement[]){
+      if(disposed||root.ownerDocument.hidden||!Number.isFinite(attack.deadlineMs)||!cells.length)return 'hidden-or-invalid';
+      const first=this.leadCell(cells)!;
+      if(reduced||typeof first.animate!=='function')return this.play(attack,first);
+      if(now()-attack.deadlineMs>=LATE_ARRIVAL_MS)return 'expired';
+      const start=Math.max(attack.deadlineMs,now());
+      if(owned(attack.deadlineMs)||owned(start)||exclusive!==undefined&&start<exclusive.end&&start+leadMotion.short>exclusive.start)return 'pattern-exclusive';
+      clearRow('melody');releaseLead(lead);
+      const note:LeadNote={key:attack.key,cells:[...cells],centre:cells.indexOf(first),start,held:false,ended:false,timers:new Set()};lead=note;leadStep++;strikeLead(note);
+      if(leadLevel>0)holdLead(note);else leadLater(note,start-now()+leadMotion.short,()=>releaseLead(note));
+      return 'animated';
+    },
+    /** Whether the current Lead note still sounds. */
+    leadSounds(level:number){
+      const next=Number.isFinite(level)?Math.max(0,level):0;if(next===leadLevel)return;leadLevel=next;
+      const note=lead;if(!note)return;
+      if(next>0){holdLead(note);return;}
+      const left=note.start+leadMotion.shortest-now();stopLeadTimers(note);if(left>0)leadLater(note,left,()=>releaseLead(note));else releaseLead(note);
+    },
     /** Shape burst from a real accepted attack; individual rows yield the grid until it fades. */
     burst(name:PatternName,deadlineMs:number,cells:readonly {cell:HTMLElement;delay:number}[]){
       if(disposed||reduced||root.ownerDocument.hidden||!cells.length||typeof cells[0].cell.animate!=='function'||owned(deadlineMs))return 'skipped';
@@ -215,7 +300,7 @@ export function createSemanticMotion(root:HTMLElement,profile:MotionProfile,redu
       const pattern=geometricPatterns[name],end=deadlineMs+Math.max(...cells.map(c=>c.delay))+PATTERN_CELL_MS+20;
       const state={start:deadlineMs,end,animations:[] as Animation[],cells:cells.map(c=>c.cell)};exclusive=state;
       // Rows lose their in-flight pulses exactly when the shape takes over.
-      later(deadlineMs-now(),()=>{if(exclusive!==state)return;for(const band of [...rows.keys()])clearRow(band);
+      later(deadlineMs-now(),()=>{if(exclusive!==state)return;for(const band of [...rows.keys()])clearRow(band);clearLead();
         root.dataset.presentationState='EXCLUSIVE_ACTIVE';root.dataset.pattern=name;});
       for(const {cell,delay}of cells){
         cell.dataset.patTheme=pattern.theme;cell.dataset.patternHit=name;

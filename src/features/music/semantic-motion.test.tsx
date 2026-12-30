@@ -1,6 +1,6 @@
-import {afterEach,expect,it,vi} from 'vitest';
+import {afterEach,describe,expect,it,vi} from 'vitest';
 import {act,cleanup,render} from '@testing-library/react';
-import {burstIntervalMs,createSemanticMotion,instrumentMotion,motionDuration,lateLivePresentation,patternCells,patternNames,type VisualAttack} from './semantic-motion';
+import {burstIntervalMs,createSemanticMotion,instrumentMotion,leadMotion,motionDuration,lateLivePresentation,patternCells,patternNames,type VisualAttack} from './semantic-motion';
 import {SemanticMotionPattern} from './semantic-motion-pattern';
 import type {BeatBand} from './mediaBridge';
 import type {MusicBeatState} from './useMusicBeatSync';
@@ -319,4 +319,66 @@ it.each([false,true])('clears effects and ignores long holds received while anot
   expect(view.container.querySelector('[data-reduced-marker],[data-motion-active],[data-motion-sustain]')).toBeNull();
   view.rerender(<SemanticMotionPattern session={session} beat={{...hidden,melody:{active:true,level:.7,note:4}}} profile="focus" reduced={reduced} melodyEnabled active/>);
   expect(view.container.querySelector(reduced?'[data-reduced-marker]':'[data-motion-sustain]')).not.toBeNull();
+});
+describe('live Lead row',()=>{
+  const leadRow=()=>{
+    const host=document.createElement('div');document.body.append(host);const cells:HTMLElement[]=[];
+    for(let i=0;i<8;i++){const cell=document.createElement('span');cell.dataset.motionCell=String(i);cell.innerHTML='<i class="instrument-motion-layer motion-body"></i><i class="instrument-motion-layer motion-edge"></i><i class="instrument-motion-layer motion-rim"></i>';host.append(cell);cells.push(cell);}
+    const made:{cancel:ReturnType<typeof vi.fn>;onfinish:null|(()=>void);currentTime:number;frames:Keyframe[]}[]=[];
+    for(const node of host.querySelectorAll<HTMLElement>('[data-motion-cell],.instrument-motion-layer'))node.animate=vi.fn((frames:Keyframe[])=>{const animation={cancel:vi.fn(),onfinish:null,currentTime:0,frames};made.push(animation);return animation;}) as unknown as HTMLElement['animate'];
+    const at=(name:string)=>cells.flatMap((cell,i)=>cell.hasAttribute(name)?[i]:[]);
+    return {host,cells,made,lit:()=>at('data-motion-sustain'),head:()=>at('data-motion-active'),finish:()=>{for(const animation of [...made])animation.onfinish?.();}};
+  };
+  const note=(key:string,deadlineMs=1000)=>({key,band:'melody' as const,deadlineMs});
+  const around=(centre:number)=>[0,1,2,3,4,5,6,7].filter(i=>Math.abs(i-centre)<leadMotion.held.length);
+  it('strikes one pad for a short note, spills onto its neighbours, and strikes the next note elsewhere',()=>{
+    vi.useFakeTimers();vi.setSystemTime(1000);const f=leadRow(),engine=createSemanticMotion(f.host,'focus',false),[first,second]=leadMotion.path;
+    const top=(i:number)=>Number((f.cells[i].querySelector('.motion-body')!.animate as unknown as {mock:{calls:[Keyframe[]][]}}).mock.calls[0]?.[0].at(-1)!.opacity??0);
+    try{
+      expect(engine.leadCell(f.cells)).toBe(f.cells[first]);expect(engine.leadNote(note('a'),f.cells)).toBe('animated');expect(f.head()).toEqual([first]);expect(f.lit()).toEqual([]);
+      expect(top(first)).toBe(1);expect(top(first+1)).toBeLessThan(.6);expect(top(first+1)).toBeGreaterThan(top(first+2));expect(top(first+3)).toBe(0);
+      vi.advanceTimersByTime(leadMotion.short+1);f.finish();expect(f.head()).toEqual([]);
+      engine.leadNote(note('b',Date.now()),f.cells);expect(f.head()).toEqual([second]);
+    }finally{engine.dispose();f.host.remove();}
+  });
+  it('widens into a wave while the note is held, stays as long as it sounds, and closes when it ends',()=>{
+    vi.useFakeTimers();vi.setSystemTime(1000);const f=leadRow(),engine=createSemanticMotion(f.host,'focus',false),[first,second]=leadMotion.path;
+    try{
+      engine.leadNote(note('long'),f.cells);engine.leadSounds(.9);expect(f.lit()).toEqual(around(first));
+      vi.advanceTimersByTime(20000);expect(f.lit()).toEqual(around(first));expect(f.head()).toEqual([first]);
+      engine.leadSounds(0);expect(f.lit()).toEqual([]);f.finish();expect(f.head()).toEqual([]);
+      engine.leadNote(note('next',Date.now()),f.cells);expect(f.head()).toEqual([second]);
+    }finally{engine.dispose();f.host.remove();}
+  });
+  it('strikes again for a new note while the sound never stops, and keeps a very short note visible',()=>{
+    vi.useFakeTimers();vi.setSystemTime(1000);const f=leadRow(),engine=createSemanticMotion(f.host,'focus',false),second=leadMotion.path[1];
+    try{
+      engine.leadNote(note('one'),f.cells);engine.leadSounds(.9);vi.advanceTimersByTime(500);
+      engine.leadNote(note('two',Date.now()),f.cells);expect(f.lit()).toEqual(around(second));expect(f.cells[second].dataset.motionActive).toBe('two');
+      engine.leadSounds(0);vi.advanceTimersByTime(leadMotion.shortest-20);expect(f.lit()).toEqual(around(second));
+      vi.advanceTimersByTime(30);expect(f.lit()).toEqual([]);
+    }finally{engine.dispose();f.host.remove();}
+  });
+  it('leaves nothing behind after a reset, and uses the steady marker for reduced motion',()=>{
+    vi.useFakeTimers();vi.setSystemTime(1000);const f=leadRow(),engine=createSemanticMotion(f.host,'focus',false);
+    engine.leadNote(note('a'),f.cells);engine.leadSounds(.9);vi.advanceTimersByTime(800);engine.reset();
+    expect([...f.lit(),...f.head()]).toEqual([]);expect(f.made.every(a=>a.cancel.mock.calls.length>0)).toBe(true);expect(vi.getTimerCount()).toBe(0);
+    engine.dispose();const steady=createSemanticMotion(f.host,'focus',true),before=f.made.length;f.host.dataset.motionBand='melody';
+    expect(steady.leadNote(note('b',Date.now()),f.cells)).toBe('steady');expect(f.made).toHaveLength(before);steady.dispose();f.host.remove();
+  });
+  it('keeps four rows without a Lead, and lights only the fifth row with one',()=>{
+    vi.useFakeTimers();vi.setSystemTime(1000);const attack={...note('n'),trace:undefined};
+    const four=render(<SemanticMotionPattern session={session} beat={{...base,leadLevel:.8,visualAttacks:[]}} profile="focus"/>);
+    four.rerender(<SemanticMotionPattern session={session} beat={{...base,leadLevel:.8,visualAttacks:[attack]}} profile="focus"/>);
+    expect(four.container.querySelectorAll('.beat-channel')).toHaveLength(4);expect(four.container.querySelector('[data-motion-sustain],[data-motion-active]')).toBeNull();four.unmount();
+    const view=render(<SemanticMotionPattern session={session} beat={base} profile="focus" melodyEnabled/>);
+    for(const node of view.container.querySelectorAll<HTMLElement>('[data-motion-cell],.instrument-motion-layer,.motion-shock'))node.animate=vi.fn(()=>({cancel:vi.fn(),onfinish:null,currentTime:0}) as unknown as Animation);
+    expect(view.container.querySelectorAll('.beat-channel')).toHaveLength(5);
+    // A level without a note lights nothing: the row shows notes, not loudness.
+    view.rerender(<SemanticMotionPattern session={session} beat={{...base,leadLevel:.8}} profile="focus" melodyEnabled/>);expect(view.container.querySelector('[data-motion-sustain]')).toBeNull();
+    view.rerender(<SemanticMotionPattern session={session} beat={{...base,leadLevel:.8,visualAttacks:[attack]}} profile="focus" melodyEnabled/>);
+    const held=[...view.container.querySelectorAll('[data-motion-sustain]')];expect(held).toHaveLength(5);expect(held[0].closest('[data-motion-band]')!.getAttribute('data-motion-band')).toBe('melody');
+    view.rerender(<SemanticMotionPattern session={session} beat={{...base,visualAttacks:[attack]}} profile="focus" melodyEnabled/>);
+    act(()=>{vi.advanceTimersByTime(leadMotion.shortest+1);});expect(view.container.querySelector('[data-motion-sustain]')).toBeNull();
+  });
 });

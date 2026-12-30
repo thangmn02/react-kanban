@@ -446,3 +446,23 @@ it('keeps cached quiet ranges leased across two hours of continuous playback wit
   expect(client.chunk).toHaveBeenCalledTimes(240);
   expect(engine.stats().pending).toBe(0);
 });
+it('schedules the live Lead level on the media clock, and leaves saved Lead notes in charge where they exist', async () => {
+  const none = { manifest: vi.fn().mockResolvedValue(undefined), chunk: vi.fn(), requestAnalysis: vi.fn() };
+  const live = setup(none, { ...options, demand: false });
+  live.engine.accept({ kind: 'sync.state', mode: 'capture', captureId: 'lead' });
+  live.engine.accept({ kind: 'lead.level', captureId: 'lead', level: .7, targetPlaybackTime: 10.25, playbackClock: clock() });
+  live.engine.accept({ kind: 'lead.level', captureId: 'someone-else', level: 1, targetPlaybackTime: 10.25, playbackClock: clock() });
+  await vi.advanceTimersByTimeAsync(200);
+  expect(live.events.some(e => e.kind === 'lead.level')).toBe(false);
+  await vi.advanceTimersByTimeAsync(100);
+  expect(live.events.filter(e => e.kind === 'lead.level')).toMatchObject([{ level: .7, eventSource: 'local' }]);
+  expect(semantic(live.events)).toEqual([]);
+  live.engine.stop(); vi.setSystemTime(10000);
+  const saved = setup({ manifest: async () => manifest, chunk: async (_m, index) => chunk(index), requestAnalysis: async () => 'unavailable' });
+  saved.engine.accept({ kind: 'sync.state', mode: 'capture', captureId: 'lead' });
+  await vi.advanceTimersByTimeAsync(200);
+  expect(saved.engine.stats().chunks).toBeGreaterThan(0);
+  saved.engine.accept({ kind: 'lead.level', captureId: 'lead', level: .7, targetPlaybackTime: 10.4, playbackClock: clock() });
+  await vi.advanceTimersByTimeAsync(600);
+  expect(saved.events.some(e => e.kind === 'lead.level')).toBe(false);
+});
