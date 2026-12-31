@@ -330,33 +330,36 @@ describe('live Lead row',()=>{
     return {host,cells,made,lit:()=>at('data-motion-sustain'),head:()=>at('data-motion-active'),finish:()=>{for(const animation of [...made])animation.onfinish?.();}};
   };
   const note=(key:string,deadlineMs=1000)=>({key,band:'melody' as const,deadlineMs});
-  const around=(centre:number)=>[0,1,2,3,4,5,6,7].filter(i=>Math.abs(i-centre)<leadMotion.held.length);
-  it('strikes one pad for a short note, spills onto its neighbours, and strikes the next note elsewhere',()=>{
+  it('strikes one pad for a short note, spills once onto its neighbours, and strikes the next note elsewhere',()=>{
     vi.useFakeTimers();vi.setSystemTime(1000);const f=leadRow(),engine=createSemanticMotion(f.host,'focus',false),[first,second]=leadMotion.path;
-    const top=(i:number)=>Number((f.cells[i].querySelector('.motion-body')!.animate as unknown as {mock:{calls:[Keyframe[]][]}}).mock.calls[0]?.[0].at(-1)!.opacity??0);
+    const frames=(i:number)=>(f.cells[i].querySelector('.motion-body')!.animate as unknown as {mock:{calls:[Keyframe[]][]}}).mock.calls[0]?.[0].map(frame=>Number(frame.opacity))??[];
     try{
       expect(engine.leadCell(f.cells)).toBe(f.cells[first]);expect(engine.leadNote(note('a'),f.cells)).toBe('animated');expect(f.head()).toEqual([first]);expect(f.lit()).toEqual([]);
-      expect(top(first)).toBe(1);expect(top(first+1)).toBeLessThan(.6);expect(top(first+1)).toBeGreaterThan(top(first+2));expect(top(first+3)).toBe(0);
+      expect(frames(first)[0]).toBe(1);expect(Math.max(...frames(first+1))).toBeLessThan(.5);expect(frames(first+1).at(-1)).toBe(0);expect(frames(first+2)).toEqual([]);
       vi.advanceTimersByTime(leadMotion.short+1);f.finish();expect(f.head()).toEqual([]);
       engine.leadNote(note('b',Date.now()),f.cells);expect(f.head()).toEqual([second]);
     }finally{engine.dispose();f.host.remove();}
   });
-  it('widens into a wave while the note is held, stays as long as it sounds, and closes when it ends',()=>{
+  it('never strikes the pad beside the last one, so two notes cannot look like one',()=>{
+    leadMotion.path.forEach((pad,i)=>expect(Math.abs(pad-leadMotion.path[(i+1)%leadMotion.path.length])).toBeGreaterThan(1));
+  });
+  it('keeps only its own pad lit once the note outlasts the strike, and goes dark when it ends',()=>{
     vi.useFakeTimers();vi.setSystemTime(1000);const f=leadRow(),engine=createSemanticMotion(f.host,'focus',false),[first,second]=leadMotion.path;
     try{
-      engine.leadNote(note('long'),f.cells);engine.leadSounds(.9);expect(f.lit()).toEqual(around(first));
-      vi.advanceTimersByTime(20000);expect(f.lit()).toEqual(around(first));expect(f.head()).toEqual([first]);
+      engine.leadNote(note('long'),f.cells);engine.leadSounds(.9);expect(f.lit()).toEqual([]);
+      vi.advanceTimersByTime(leadMotion.short+1);expect(f.lit()).toEqual([first]);
+      vi.advanceTimersByTime(20000);expect(f.lit()).toEqual([first]);expect(f.head()).toEqual([first]);
       engine.leadSounds(0);expect(f.lit()).toEqual([]);f.finish();expect(f.head()).toEqual([]);
       engine.leadNote(note('next',Date.now()),f.cells);expect(f.head()).toEqual([second]);
     }finally{engine.dispose();f.host.remove();}
   });
-  it('strikes again for a new note while the sound never stops, and keeps a very short note visible',()=>{
+  it('lets a new note cut the held one while the sound never stops, and finishes a strike whose sound ends early',()=>{
     vi.useFakeTimers();vi.setSystemTime(1000);const f=leadRow(),engine=createSemanticMotion(f.host,'focus',false),second=leadMotion.path[1];
     try{
       engine.leadNote(note('one'),f.cells);engine.leadSounds(.9);vi.advanceTimersByTime(500);
-      engine.leadNote(note('two',Date.now()),f.cells);expect(f.lit()).toEqual(around(second));expect(f.cells[second].dataset.motionActive).toBe('two');
-      engine.leadSounds(0);vi.advanceTimersByTime(leadMotion.shortest-20);expect(f.lit()).toEqual(around(second));
-      vi.advanceTimersByTime(30);expect(f.lit()).toEqual([]);
+      engine.leadNote(note('two',Date.now()),f.cells);expect(f.lit()).toEqual([]);expect(f.cells[second].dataset.motionActive).toBe('two');
+      engine.leadSounds(0);f.finish();expect(f.head()).toEqual([second]);
+      vi.advanceTimersByTime(leadMotion.short+1);expect(f.lit()).toEqual([]);f.finish();expect(f.head()).toEqual([]);
     }finally{engine.dispose();f.host.remove();}
   });
   it('leaves nothing behind after a reset, and uses the steady marker for reduced motion',()=>{
@@ -377,8 +380,9 @@ describe('live Lead row',()=>{
     // A level without a note lights nothing: the row shows notes, not loudness.
     view.rerender(<SemanticMotionPattern session={session} beat={{...base,leadLevel:.8}} profile="focus" melodyEnabled/>);expect(view.container.querySelector('[data-motion-sustain]')).toBeNull();
     view.rerender(<SemanticMotionPattern session={session} beat={{...base,leadLevel:.8,visualAttacks:[attack]}} profile="focus" melodyEnabled/>);
-    const held=[...view.container.querySelectorAll('[data-motion-sustain]')];expect(held).toHaveLength(5);expect(held[0].closest('[data-motion-band]')!.getAttribute('data-motion-band')).toBe('melody');
+    act(()=>{vi.advanceTimersByTime(leadMotion.short+1);});
+    const held=[...view.container.querySelectorAll('[data-motion-sustain]')];expect(held).toHaveLength(1);expect(held[0].closest('[data-motion-band]')!.getAttribute('data-motion-band')).toBe('melody');
     view.rerender(<SemanticMotionPattern session={session} beat={{...base,visualAttacks:[attack]}} profile="focus" melodyEnabled/>);
-    act(()=>{vi.advanceTimersByTime(leadMotion.shortest+1);});expect(view.container.querySelector('[data-motion-sustain]')).toBeNull();
+    expect(view.container.querySelector('[data-motion-sustain]')).toBeNull();
   });
 });

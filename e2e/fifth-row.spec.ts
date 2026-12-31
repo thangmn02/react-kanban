@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * The Beat Grid keeps four rows until the Companion hears a lead, then a fifth row follows it: a note strikes one
- * pad, and its light widens over the row while the note is held.
+ * pad, which stays softly lit while the note is held.
  * A fake Companion answers the page bridge, so no extension and no audio are needed.
  */
 async function companion(page: Page) {
@@ -36,7 +36,7 @@ const fake = <K extends 'beat' | 'sing'>(page: Page, name: K, value: Parameters<
   if (method === 'beat') target.beat(argument as string[]); else target.sing(argument as number);
 }, [name, value] as const);
 
-test('the fifth row appears with a lead, widens while a note is held and goes dark when it ends', async ({ page }, info) => {
+test('the fifth row appears with a lead, keeps one pad lit while a note is held and goes dark when it ends', async ({ page }, info) => {
   await companion(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/focus?tab=beat');
@@ -49,17 +49,18 @@ test('the fifth row appears with a lead, widens while a note is held and goes da
   await expect(rows).toHaveCount(4);
   await page.screenshot({ path: info.outputPath('four-rows.png') });
 
-  // The first sounding note opens the row; a held note then widens over the pads beside it.
+  // The first sounding note opens the row; a held note then keeps its own pad lit.
   await fake(page, 'sing', .8);
   await expect(rows).toHaveCount(5);
   await fake(page, 'beat', ['melody']);
   await fake(page, 'sing', .9);
-  await expect(held).toHaveCount(5);
+  await expect(held).toHaveCount(1);
   await expect(heads).toHaveCount(1);
-  await fake(page, 'beat', ['kick', 'bass']);
+  // The next note strikes while the sound goes on, together with the drums.
+  await fake(page, 'beat', ['kick', 'bass', 'melody']);
   await expect(page.locator('[data-motion-band="kick"] [data-motion-active]').first()).toBeAttached();
   await fake(page, 'sing', .9);
-  await expect(held).toHaveCount(5);
+  await expect(held).toHaveCount(1);
   await page.screenshot({ path: info.outputPath('five-rows.png') });
 
   // The note ends: only the light goes, the layout does not jump.
