@@ -73,6 +73,16 @@ it('coalesces bounded late bursts, traces rejected work and requests recovery fo
   send(151, 800); stop(); await vi.advanceTimersByTimeAsync(0);
   expect(receive).toHaveBeenCalledTimes(3);
 });
+it('passes on the key of a lead note and nothing that is not one', async () => {
+  vi.useFakeTimers(); const receive = vi.fn(), stop = subscribeBeatEvents('song', 'subscription', receive);
+  const send = async (sequence: number, more: object) => { window.dispatchEvent(new MessageEvent('message', { source: window, origin: location.origin,
+    data: { channel: 'kanban-music-v1', direction: 'extension-event', event: 'beat', sessionId: 'song', subscriptionId: 'subscription', kind: 'onset',
+      sequence, emittedAt: Date.now(), ...more } })); await vi.advanceTimersByTimeAsync(0); return receive.mock.lastCall?.[0]; };
+  expect(await send(1, { bands: ['melody'], pitch: 64 })).toEqual({ kind: 'onset', bands: ['melody'], sequence: 1, pitch: 64 });
+  expect(await send(2, { bands: ['melody'], pitch: 900 })).toEqual({ kind: 'onset', bands: ['melody'], sequence: 2 });
+  expect(await send(3, { bands: ['kick'], pitch: 64 })).toEqual({ kind: 'onset', bands: ['kick'], sequence: 3 });
+  stop();
+});
 it('does not replay a pending late event over a fresher event of the same kind', async () => {
   vi.useFakeTimers(); const receive = vi.fn(), stop = subscribeBeatEvents('song', 'subscription', receive);
   const send = (sequence: number, age: number) => window.dispatchEvent(new MessageEvent('message', { source: window, origin: location.origin,

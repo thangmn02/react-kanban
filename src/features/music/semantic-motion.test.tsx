@@ -369,6 +369,25 @@ describe('live Lead row',()=>{
     engine.dispose();const steady=createSemanticMotion(f.host,'focus',true),before=f.made.length;f.host.dataset.motionBand='melody';
     expect(steady.leadNote(note('b',Date.now()),f.cells)).toBe('steady');expect(f.made).toHaveLength(before);steady.dispose();f.host.remove();
   });
+  it('follows the melody when the key is known: low left, high right, the same note on the same pad',()=>{
+    vi.useFakeTimers();vi.setSystemTime(1000);const f=leadRow(),engine=createSemanticMotion(f.host,'focus',false);
+    const play=(pitch:number,i:number)=>{engine.leadNote({...note(`n${i}`,Date.now()),pitch},f.cells);const pad=f.cells.findIndex(cell=>cell.dataset.motionActive===`n${i}`);vi.advanceTimersByTime(400);return pad;};
+    const pads=[64,67,71,67,64].map(play);expect(pads[1]).toBeGreaterThan(pads[0]);expect(pads[2]).toBeGreaterThan(pads[1]);expect(pads.slice(3)).toEqual([pads[1],pads[0]]);
+    // The same note an octave away, or a stray note far off, changes nothing for the others.
+    expect(play(76,9)).toBe(pads[0]);expect(play(52,10)).toBe(pads[0]);play(97,11);play(31,12);expect([64,67,71].map((pitch,i)=>play(pitch,20+i))).toEqual(pads.slice(0,3));
+    expect([60,61,62,63,64,65,66,67,68,69,70,71].map((pitch,i)=>play(pitch,30+i))).toEqual([0,0,1,2,2,3,4,4,5,6,6,7]);
+    engine.dispose();f.host.remove();
+  });
+  it('shows a repeated note on a pad that is still lit: dark for a moment, neighbours lit',()=>{
+    vi.useFakeTimers();vi.setSystemTime(1000);const f=leadRow(),engine=createSemanticMotion(f.host,'focus',false);
+    const strikes=(i:number)=>f.cells[i]?(f.cells[i].querySelector('.motion-body')!.animate as unknown as {mock:{calls:[Keyframe[]][]}}).mock.calls.map(call=>Number(call[0][0].opacity)):[];
+    const play=(pitch:number,key:string)=>{engine.leadNote({...note(key,Date.now()),pitch},f.cells);vi.advanceTimersByTime(150);return f.cells.findIndex(cell=>cell.dataset.motionActive===key);};
+    const pad=play(64,'a');expect(strikes(pad)).toEqual([1]);expect([...strikes(pad-1),...strikes(pad+1)]).toEqual([]);
+    expect(play(64,'b')).toBe(pad);expect(strikes(pad).at(-1)).toBe(0);expect(strikes(pad+1)).toHaveLength(1);
+    // Once the pad has gone dark, the same note is a plain strike again.
+    engine.reset();play(64,'c');expect(strikes(pad).at(-1)).toBe(1);
+    engine.dispose();f.host.remove();
+  });
   it('keeps four rows without a Lead, and lights only the fifth row with one',()=>{
     vi.useFakeTimers();vi.setSystemTime(1000);const attack={...note('n'),trace:undefined};
     const four=render(<SemanticMotionPattern session={session} beat={{...base,leadLevel:.8,visualAttacks:[]}} profile="focus"/>);

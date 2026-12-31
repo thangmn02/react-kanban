@@ -8,6 +8,8 @@ export const motionPreviewAllowed=(privateCandidate=false)=>privateCandidate||im
 export interface VisualAttack {
   /** Presentation identity for an already accepted event; never an emitted beat. */
   key:string; band:BeatBand; deadlineMs:number; durationMs?:number; trace?:BeatTrace;
+  /** MIDI key of a live lead note. */
+  pitch?:number;
 }
 type Frame=Keyframe;
 const ease={kick:'cubic-bezier(0.16,1,0.3,1)',clap:'cubic-bezier(0.18,1,0.32,1)',hat:'cubic-bezier(0.2,1,0.3,1)',bass:'cubic-bezier(0.22,0.8,0.2,1)',melody:'cubic-bezier(0.2,0.9,0.25,1)'};
@@ -49,7 +51,8 @@ export function lateLivePresentation(attack:VisualAttack,enabled:boolean,now=Dat
 }
 
 /**
- * The live Lead is one voice, so each note strikes one pad and the next note strikes another, never the pad beside it.
+ * The live Lead is one voice, so each note strikes one pad. When the note's key is known the pad follows the melody: low notes left,
+ * high notes right within an octave, the same note name on the same pad. Without a key the next note strikes another pad, never the one beside it.
  * The strike is short and spills once over its neighbours. Only a note that is really held keeps its own pad lit, dimmer
  * and slowly dying away, so the next strike always stands out. A new note cuts the old light at once.
  */
@@ -126,8 +129,11 @@ export function createSemanticMotion(root:HTMLElement,profile:MotionProfile,redu
     }
     rows.delete(band);
   };
-  type LeadNote={key:string;cells:HTMLElement[];centre:number;start:number;held:boolean;ended:boolean;timers:Set<ReturnType<typeof setTimeout>>};
-  let lead:LeadNote|undefined,leadLevel=0,leadStep=0;
+  type LeadNote={key:string;cells:HTMLElement[];centre:number;start:number;spill:boolean;again:boolean;held:boolean;ended:boolean;timers:Set<ReturnType<typeof setTimeout>>};
+  let lead:LeadNote|undefined,leadLevel=0,leadStep=0,leadLow:number|undefined;
+  /** The row is one octave, low notes left, placed once around the first note. A note name keeps its pad for the whole song: the live
+      listener cannot always tell a note from its octave, and one stray note must not move the others. */
+  const leadPlace=(pitch:number,pads:number)=>Math.floor((((pitch-(leadLow??pitch-4))%12+12)%12)*pads/12);
   /** Pads the Lead owns now, including those still fading out. */
   const leadPads=new Map<HTMLElement,{note:LeadNote;gain:number;animations:Animation[]}>();
   const leadLayers=[1,.75,.6];
@@ -144,15 +150,16 @@ export function createSemanticMotion(root:HTMLElement,profile:MotionProfile,redu
     const shown=Number.parseFloat(root.ownerDocument.defaultView?.getComputedStyle(layers(cell)[0]).opacity??'');
     return Number.isFinite(shown)?shown:leadPads.get(cell)!.gain;
   };
+  /** A note repeated on a pad that is still lit first goes dark for two frames and lights its neighbours, or the new strike would not be seen. */
   const strikeLead=(note:LeadNote)=>{
-    for(const step of [-1,1]){
+    if(note.spill)for(const step of [-1,1]){
       const cell=note.cells[note.centre+step];if(!cell||leadPads.has(cell))continue;
       const animations=layers(cell).map((element,layer)=>schedule(element.animate([{opacity:0},{offset:.25,opacity:leadMotion.spill*leadLayers[layer]},{opacity:0}],
         {duration:leadMotion.spillMs,easing:'ease-out',fill:'both'}),note.start));
       const pad={note,gain:0,animations},last=animations.at(-1);leadPads.set(cell,pad);if(last)last.onfinish=()=>{if(leadPads.get(cell)===pad)dropLeadPad(cell);};
     }
     const cell=note.cells[note.centre];dropLeadPad(cell);cell.dataset.motionActive=note.key;
-    const animations=layers(cell).map((element,layer)=>schedule(element.animate([{opacity:leadLayers[layer],filter:'brightness(1.5) saturate(1.12)'},
+    const animations=layers(cell).map((element,layer)=>schedule(element.animate([...(note.again?[{opacity:0},{offset:.12,opacity:0}]:[]),{...(note.again?{offset:.16}:{}),opacity:leadLayers[layer],filter:'brightness(1.5) saturate(1.12)'},
       {offset:.3,opacity:leadLayers[layer],filter:'brightness(1.15) saturate(1.05)'},{opacity:leadMotion.rest*leadLayers[layer],filter:'none'}],{duration:leadMotion.short,easing:'ease-out',fill:'forwards'}),note.start));
     animations.push(schedule(cell.animate([...instrumentMotion.melody.cell],{duration:leadMotion.short+80,easing:ease.melody}),note.start));
     leadPads.set(cell,{note,gain:leadMotion.rest,animations});
@@ -184,7 +191,7 @@ export function createSemanticMotion(root:HTMLElement,profile:MotionProfile,redu
   };
   const owned=(deadlineMs:number)=>exclusive!==undefined&&deadlineMs>=exclusive.start&&deadlineMs<exclusive.end;
   const reset=()=>{
-    melodyLevel=0;leadLevel=0;leadStep=0;clearLead();
+    melodyLevel=0;leadLevel=0;leadStep=0;leadLow=undefined;clearLead();
     timers.forEach(clearTimeout);timers.clear();for(const band of [...rows.keys()])clearRow(band);clearExclusive();
     root.querySelectorAll('[data-reduced-marker]').forEach(e=>e.removeAttribute('data-reduced-marker'));
     root.querySelectorAll<HTMLElement>('[data-beat-trace],[data-semantic]').forEach(clearTrace);
@@ -265,17 +272,23 @@ export function createSemanticMotion(root:HTMLElement,profile:MotionProfile,redu
       return 'animated';
     },
     /** The pad the next live Lead note strikes. */
-    leadCell(cells:readonly HTMLElement[]):HTMLElement|undefined{return cells[leadMotion.path[leadStep%leadMotion.path.length]%cells.length];},
+    leadCell(cells:readonly HTMLElement[],pitch?:number):HTMLElement|undefined{
+      if(pitch!==undefined&&cells.length)return cells[leadPlace(pitch,cells.length)];
+      return cells[leadMotion.path[leadStep%leadMotion.path.length]%cells.length];
+    },
     /** A live Lead note: `cells` is the whole row. It closes by itself unless leadSounds says it is held. */
     leadNote(attack:VisualAttack,cells:readonly HTMLElement[]){
       if(disposed||root.ownerDocument.hidden||!Number.isFinite(attack.deadlineMs)||!cells.length)return 'hidden-or-invalid';
-      const first=this.leadCell(cells)!;
+      const first=this.leadCell(cells,attack.pitch)!;
       if(reduced||typeof first.animate!=='function')return this.play(attack,first);
       if(now()-attack.deadlineMs>=LATE_ARRIVAL_MS)return 'expired';
       const start=Math.max(attack.deadlineMs,now());
       if(owned(attack.deadlineMs)||owned(start)||exclusive!==undefined&&start<exclusive.end&&start+leadMotion.short>exclusive.start)return 'pattern-exclusive';
       clearRow('melody');releaseLead(lead,leadMotion.cut);
-      const note:LeadNote={key:attack.key,cells:[...cells],centre:cells.indexOf(first),start,held:false,ended:false,timers:new Set()};lead=note;leadStep++;strikeLead(note);
+      const again=attack.pitch!==undefined&&leadPads.has(first);
+      const note:LeadNote={key:attack.key,cells:[...cells],centre:cells.indexOf(first),start,again,spill:attack.pitch===undefined||again,held:false,ended:false,timers:new Set()};lead=note;leadStep++;
+      if(attack.pitch!==undefined)leadLow??=attack.pitch-4;
+      strikeLead(note);
       leadLater(note,start-now()+leadMotion.short,()=>{if(leadLevel>0)holdLead(note);else releaseLead(note);});
       return 'animated';
     },

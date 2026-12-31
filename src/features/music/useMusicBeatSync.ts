@@ -218,7 +218,7 @@ export function useMusicBeatSync(sessionId: string | undefined, onClock: (sessio
         ?presentationClock:visualTiming?.playbackClock;
       const visualAttacks:VisualAttack[]=visualTiming?acceptedBands.map(band=>{
         const trace=event.telemetry?.find(t=>t.type===(band==='clap'?'snare':band==='melody'?'melodic':band));
-        return {key:trace?.id||`${captureId}:${event.kind==='onset'?event.sequence:''}:${band}`,band,
+        return {key:trace?.id||`${captureId}:${event.kind==='onset'?event.sequence:''}:${band}`,band,...(band==='melody'&&event.kind==='onset'&&event.pitch!==undefined?{pitch:event.pitch}:{}),
           // Scheduler traces contain its current anchor; without diagnostics,
           // mirror that mapping using the latest same-owner playback sample.
           deadlineMs:trace?.targetClock==='epoch-ms'&&Number.isFinite(trace.targetTime)?trace.targetTime

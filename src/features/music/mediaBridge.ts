@@ -44,7 +44,8 @@ export interface MelodyState { active: boolean; level: number; note: number }
 export type BeatEvent = ({ kind: 'clock'; clock: MusicClock }
   | { kind: 'sync.recover' }
   | { kind: 'sync.state'; mode: 'clock' | 'capture'; reason?: string; captureId?: string; eventPath?: BeatEventPath; capability?: BeatMode }
-  | { kind: 'onset'; bands: BeatBand[]; captureId?: string; sequence?: number; duration?: number }
+  | { kind: 'onset'; bands: BeatBand[]; captureId?: string; sequence?: number; duration?: number;
+      /** MIDI key of a live lead note, when the Companion reads notes. */ pitch?: number }
   | { kind: 'melody.state'; captureId: string; melody: MelodyState; lead?: LeadProvenance }
   /** How loud the live Lead is right now (0 = silent). It holds the fifth row's light; it is never a note or a beat. */
   | { kind: 'lead.level'; captureId: string; level: number }
@@ -270,6 +271,7 @@ export function subscribeBeatEvents(sessionId: string, subscriptionId: string, c
         kind: 'onset', bands: [...new Set<BeatBand>(message.bands.map(canonicalBand))],
         ...(typeof message.captureId === 'string' ? { captureId: message.captureId.slice(0, 100) } : {}),
         ...(Number.isSafeInteger(message.sequence) && message.sequence > 0 ? { sequence: message.sequence } : {}),
+        ...(Number.isInteger(message.pitch) && message.pitch >= 0 && message.pitch <= 127 && message.bands.includes('melody') ? { pitch: message.pitch } : {}),
       });
     if (message.kind === 'tempo.state' && typeof message.captureId === 'string' && message.captureId.length <= 100
       && typeof message.tempo?.locked === 'boolean' && typeof message.tempo.confidence === 'number'

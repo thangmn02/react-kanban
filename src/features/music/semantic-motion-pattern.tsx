@@ -75,7 +75,7 @@ export function SemanticMotionPattern({session,beat,profile,reduced=false,active
         :activeSteps(session!.id,reshuffleEpoch(session?.currentTime||0,beat.tempo?.locked?beat.tempo.bpm:null),row).flatMap((selected,i)=>selected?[i]:[]);
       // Saved notes carry a length and keep their pads; a live Lead note is a wave over the whole row.
       const leadRow=attack.band==='melody'&&!semanticOnly&&!attack.durationMs?[...element.querySelectorAll<HTMLElement>('[data-motion-band="melody"] [data-motion-cell]')]:[];
-      const leadCell=leadRow.length?engine.leadCell(leadRow):undefined;
+      const leadCell=leadRow.length?engine.leadCell(leadRow,attack.pitch):undefined;
       const cells=leadCell?[leadCell]:cellIndices.flatMap(index=>{
         const cell=element.querySelector<HTMLElement>(`[data-motion-band="${attack.band}"] [data-motion-cell="${index}"]`);return cell?[cell]:[];
       });
